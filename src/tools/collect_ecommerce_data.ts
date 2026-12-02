@@ -2,7 +2,7 @@ import { z } from "zod";
 import type { Tool } from "./_types.js";
 import { t } from "../i18n.js";
 
-export const ECOMMERCE_PLATFORMS = ["walmart", "costco", "bestbuy", "samsclub", "target", "naver", "tiktok"] as const;
+export const ECOMMERCE_PLATFORMS = ["shopify", "walmart", "costco", "bestbuy", "samsclub", "target", "naver", "tiktok"] as const;
 
 // Page-size limits enforced by the collection API per storefront; sending an
 // out-of-range value only wastes a call and comes back as parameter error 1002.
@@ -21,11 +21,12 @@ function pageSizeBounds(platform: (typeof ECOMMERCE_PLATFORMS)[number], country?
 const inputSchema = z.object({
   platform: z.enum(ECOMMERCE_PLATFORMS),
   operation: z.enum(["reviews", "product-detail"]).default("reviews").describe(t({zh:"Product包含商品详情和评分汇总；Reviews获取评论。",en:"Product combines product details and aggregate ratings; Reviews returns buyer reviews."})),
-  country: z.string().regex(/^[A-Za-z]{2}$/).optional().describe(t({zh:"Walmart/Costco/Best Buy必填站点国家码。Sam's Club/Target/TikTok Shop默认US，Naver Shopping默认KR，无需填写固定国家。",en:"Required storefront country for Walmart/Costco/Best Buy. Omit for Sam's Club/Target/TikTok Shop (US) and Naver Shopping (KR)."})),
+  country: z.string().regex(/^[A-Za-z]{2}$/).optional().describe(t({zh:"Walmart/Costco/Best Buy必填站点国家码。Sam's Club/Target/TikTok Shop默认US，Naver Shopping默认KR，Shopify传入品牌productUrl时默认US。",en:"Required storefront country for Walmart/Costco/Best Buy. Omit for Sam's Club/Target/TikTok Shop (US), Naver Shopping (KR), and Shopify brand productUrl (US)."})),
   productId: z.string().min(1).max(24).optional().describe(t({zh:"商品ID，与productUrl至少填写一项。",en:"Product ID; supply this or productUrl."})),
-  productUrl: z.string().url().max(2048).optional().describe(t({zh:"完整商品链接，与productId至少填写一项。",en:"Full product URL; supply this or productId."})),
+  productUrl: z.string().url().max(2048).optional().describe(t({zh:"完整商品链接，与productId至少填写一项。Shopify任意品牌独立站请传商品页URL，自动识别评论插件。",en:"Full product URL; supply this or productId. For any Shopify storefront, pass the product page URL to auto-detect its review plugin."})),
   page: z.number().int().min(1).max(300001).optional().describe(t({zh:"仅Reviews分页；TikTok Shop固定首批，无需传入。",en:"Reviews page only; omit for TikTok Shop's fixed first batch."})),
-  pageSize: z.number().int().min(1).max(100).optional().describe(t({zh:"仅支持可变每页数量的平台Reviews；每页上限：Walmart 美国站固定10、加拿大站100，Sam's Club 固定10，TikTok Shop 固定5，Best Buy 美国站20/加拿大站100，Target 50，Naver Shopping 30，Costco 100；省略按站点默认。",en:"Reviews page size where supported. Limits: Walmart US fixed 10 / CA 100, Sam's Club fixed 10, TikTok Shop fixed 5, Best Buy US 20 / CA 100, Target 50, Naver Shopping 30, Costco 100; omit to use the storefront default."})),
+  pageSize: z.number().int().min(1).max(100).optional().describe(t({zh:"仅支持可变每页数量的平台Reviews；每页上限：Walmart 美国站固定10、加拿大站100，Sam's Club 固定10，TikTok Shop 固定5，Best Buy 美国站20/加拿大站100，Target 50，Naver Shopping 30，Costco 100，Shopify按插件上限（Judge.me 30 / Okendo 50 / Yotpo与Bazaarvoice 100）；省略按站点默认。",en:"Reviews page size where supported. Limits: Walmart US fixed 10 / CA 100, Sam's Club fixed 10, TikTok Shop fixed 5, Best Buy US 20 / CA 100, Target 50, Naver Shopping 30, Costco 100, Shopify per-plugin limit (Judge.me 30 / Okendo 50 / Yotpo & Bazaarvoice 100); omit to use the storefront default."})),
+  nextPageKey: z.string().min(1).max(16384).optional().describe(t({zh:"仅Shopify Okendo插件Reviews翻页（page > 1）：原样透传上一页返回的pagination.nextPageKey。",en:"Shopify Okendo Reviews pagination only (page > 1): pass pagination.nextPageKey from the previous page verbatim."})),
   includeNative: z.boolean().optional().describe(t({zh:"是否附带上游原生数据；默认false。原生块会使响应体积约为3倍，开启时pageSize不得超过20。",en:"Include native upstream data; defaults to false. Native blocks make responses roughly 3x larger, so pageSize must not exceed 20 when this is on."})),
   refresh: z.boolean().optional().describe(t({zh:"请求刷新现有缓存。",en:"Request a refresh of cached data."})),
   allowStale: z.boolean().optional().describe(t({zh:"仅Reviews：是否允许使用过期缓存。",en:"Reviews only: allow stale cached data."})),
@@ -41,9 +42,11 @@ const inputSchema = z.object({
   if (input.platform !== "naver") for (const field of ["originProductId", "merchantId", "storeSlug"] as const)
     if (input[field] !== undefined) ctx.addIssue({code:z.ZodIssueCode.custom,message:`${field} is only supported for Naver Shopping`,path:[field]});
   if (input.operation === "product-detail") {
-    for (const field of ["page", "pageSize", "allowStale"] as const)
+    for (const field of ["page", "pageSize", "allowStale", "nextPageKey"] as const)
       if (input[field] !== undefined) ctx.addIssue({code:z.ZodIssueCode.custom,message:`${field} is not supported for Product`,path:[field]});
   }
+  if (input.nextPageKey !== undefined && input.platform !== "shopify")
+    ctx.addIssue({code:z.ZodIssueCode.custom,message:"nextPageKey is only supported for Shopify Okendo pagination",path:["nextPageKey"]});
   if (!input.productId && !input.productUrl) ctx.addIssue({code:z.ZodIssueCode.custom,message:"productId or productUrl is required",path:["productId"]});
   // Native upstream blocks are copied through verbatim and multiply the
   // payload ~3x. At pageSize=100 that lands around a quarter-megabyte of
@@ -67,8 +70,8 @@ const inputSchema = z.object({
 export const collectEcommerceData: Tool<typeof inputSchema> = {
   name: "collect_ecommerce_data",
   description: t({
-    zh: "Walmart、Costco、Best Buy、Sam's Club、Target、Naver Shopping、TikTok Shop 支持 Product（operation=product-detail）：data.product 返回标题、价格、图片、规格和变体，data.productSummary 保留评分汇总，合计0.8积点/商品。Reviews返回data.results，评论字段与分页不变，按唯一评论每条0.8积点。上游明确确认ID/URL无效或商品不存在，每次仍扣0.8积点；本地参数错误、超时、服务故障和合法空评论免费。",
-    en: "Product (operation=product-detail) supports Walmart, Costco, Best Buy, Sam's Club, Target, Naver Shopping and TikTok Shop: data.product contains title, price, images, specifications and variants; data.productSummary retains aggregate ratings. The combined product costs 0.8 points. Reviews retain data.results and pagination, at 0.8 points per unique returned review. Confirmed invalid IDs/URLs or missing products cost 0.8 points; local validation errors, timeouts, service failures and valid empty reviews are free.",
+    zh: "Shopify、Walmart、Costco、Best Buy、Sam's Club、Target、Naver Shopping、TikTok Shop 支持 Product（operation=product-detail）与 Reviews：Shopify 传任意品牌商品页 productUrl 即可自动识别主流评论插件（Judge.me/Okendo/Yotpo/Bazaarvoice/Stamped/Loox），Okendo 翻页使用 nextPageKey。Product 返回 data.product 与 data.productSummary，合计0.8积点/商品；Reviews 返回 data.results，按唯一评论每条0.8积点。上游明确确认ID/URL无效或商品不存在，每次仍扣0.8积点；本地参数错误、超时、服务故障和合法空评论免费。",
+    en: "Product (operation=product-detail) and Reviews support Shopify, Walmart, Costco, Best Buy, Sam's Club, Target, Naver Shopping and TikTok Shop. For Shopify, pass any brand productUrl to auto-detect major review plugins (Judge.me/Okendo/Yotpo/Bazaarvoice/Stamped/Loox); Okendo page > 1 uses nextPageKey. Product returns data.product and data.productSummary at 0.8 points/product; Reviews return data.results at 0.8 points/unique review. Confirmed invalid IDs/URLs or missing products cost 0.8 points; local validation errors, timeouts, service failures and valid empty reviews are free.",
   }),
   inputSchema,
   async execute(input, ctx) {

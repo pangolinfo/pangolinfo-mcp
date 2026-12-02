@@ -144,7 +144,7 @@ test("profit and ecommerce schemas reject unavailable routes and asynchronous in
     { programs: ["OTHER"] }, { callbackUrl: "https://offline.invalid/callback" }, { userId: "another-user" }]) {
     assert.equal(calculateAmazonProfit.inputSchema.safeParse({ asin: "B07FZ8S74R", country: "US", ...patch }).success, false);
   }
-  for (const patch of [{ platform: "shopify" }, { operation: "product-summary" }, { callbackUrl: "https://offline.invalid/callback" }]) {
+  for (const patch of [{ platform: "coupang" }, { operation: "product-summary" }, { callbackUrl: "https://offline.invalid/callback" }]) {
     assert.equal(collectEcommerceData.inputSchema.safeParse({ platform: "walmart", operation: "reviews", country: "US", productId: "123", ...patch }).success, false);
   }
 });

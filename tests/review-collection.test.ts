@@ -20,7 +20,7 @@ test("all 14 public ecommerce routes and the archived Cafe tool forward the Java
     assert.equal("operation" in call.body,false);
   }
   await searchNaverCafe.execute(searchNaverCafe.inputSchema.parse({keyword:"로보락",commentPage:20,commentPages:1}),ctx);
-  assert.equal(calls.length,15);
+  assert.equal(calls.length,17);
   assert.equal(calls.at(-1)!.body.country,"KR");
   assert.equal(calls.at(-1)!.body.commentPage,20);
   for(const call of calls) {
@@ -58,7 +58,7 @@ test("pageSize outside the per-storefront limit is rejected locally",()=>{
   ] as const) assert.equal(collectEcommerceData.inputSchema.safeParse(input).success,true,JSON.stringify(input));
 });
 
-test("Product supports seven platforms and rejects review-only or fixed parameters", async () => {
+test("Product supports eight platforms including Shopify and rejects review-only or fixed parameters", async () => {
   const calls: any[] = [];
   const ctx: any = {client:{post:async (...args:any[])=>{ calls.push(args); return {code:0,pointCost:0.8}; }},logger:{info(){}}};
   for (const platform of ECOMMERCE_PLATFORMS) {
@@ -66,7 +66,14 @@ test("Product supports seven platforms and rejects review-only or fixed paramete
     await collectEcommerceData.execute(input, ctx);
     assert.equal(calls.at(-1)[0], `/api/v1/ecommerce/${platform}/product-detail`);
   }
-  for (const extra of [{platform:"shopify"},{page:1},{allowStale:true},{platform:"walmart",pricingStoreId:"3991"}])
+  // Shopify reviews accept Okendo nextPageKey and arbitrary brand productUrl without country
+  const shopifyOkendo = collectEcommerceData.inputSchema.parse({
+    platform:"shopify",operation:"reviews",productUrl:"https://colourpop.com/products/going-coconuts-eyeshadow-palette",page:2,nextPageKey:"/stores/uuid/reviews?cursor=2",
+  });
+  await collectEcommerceData.execute(shopifyOkendo, ctx);
+  assert.equal(calls.at(-1)[0], "/api/v1/ecommerce/shopify/reviews");
+  assert.equal(calls.at(-1)[1].nextPageKey, "/stores/uuid/reviews?cursor=2");
+  for (const extra of [{page:1},{allowStale:true},{nextPageKey:"k"},{platform:"walmart",pricingStoreId:"3991"}])
     assert.equal(collectEcommerceData.inputSchema.safeParse({platform:"target",operation:"product-detail",country:"US",productId:"123",...extra}).success,false);
   assert.equal(collectEcommerceData.inputSchema.safeParse({platform:"target",operation:"product-detail",country:"US",productId:"123",pricingStoreId:"3991"}).success,false);
 });

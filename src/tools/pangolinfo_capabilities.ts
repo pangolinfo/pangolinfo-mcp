@@ -55,7 +55,7 @@ const TOOL_META: ToolMeta[] = [
     name: "collect_ecommerce_data",
     cost: "0.8pt/product or unique review",
     domain: "ecommerce",
-    oneLiner: { zh: "7个电商平台的商品详情、评分汇总和买家评论", en: "Product details, aggregate ratings and buyer reviews across 7 ecommerce platforms" },
+    oneLiner: { zh: "8个电商平台（含任意品牌Shopify）的商品详情、评分汇总和买家评论", en: "Product details, aggregate ratings and buyer reviews across 8 ecommerce platforms including Shopify" },
   },
   {
     name: "search_amazon",
