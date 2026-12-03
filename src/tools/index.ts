@@ -36,7 +36,7 @@ import { collectEcommerceData } from "./collect_ecommerce_data.js";
  * pangolinfo_capabilities 放在第一位 — 这是 AI 第一次接入时建议先调的自省接口。
  * 注：scrape_url 通用逃生口于 0.6.0 新增。
  *     search_amazon_alexa (Rufus): 0.5.0 移除 → 0.6.1 加回 → 0.6.2 移除 → 0.6.3 恢复
- *     (上游 alexa API 已恢复支持;参数格式 parserName=amazonAlexa + param[] + screenshot)。
+ *     (上游 alexa API 已恢复支持;参数格式 parserName=amazonAlexa + param[])。
  *     本次统一 MCP 排除社媒、全部 V3 及异步能力；保留旧实现供追溯。
  */
 export const tools: Tool[] = [
