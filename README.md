@@ -2,6 +2,11 @@
 
 One MCP service for synchronous Amazon research, ecommerce Product and Reviews, AI search, keyword trends and profit calculations.
 
+> **Official Product Pages & Pricing**
+> - **MCP Landing Page**: [Pangolinfo Amazon Data MCP](https://www.pangolinfo.com/amazon-data-mcp/)
+> - **Underlying APIs**: [Amazon Scraper API](https://www.pangolinfo.com/amazon-scraper-api/) · [Amazon Reviews API](https://www.pangolinfo.com/amazon-review-api/) · [Google AI Overview SERP API](https://www.pangolinfo.com/ai-overview-serp-api/)
+> - **Free Tier & Benchmarks**: [Pricing (60 Free Credits/month, no card required)](https://www.pangolinfo.com/pricing/) · [2026 Live Amazon Scraping API Benchmark](https://www.pangolinfo.com/amazon-scraping-api-benchmark/)
+
 - **Version:** 0.13.0
 - **Tools:** 22 total, including 21 business tools and free local `pangolinfo_capabilities`.
 - **Hosted endpoint:** `https://mcp.pangolinfo.com/mcp` (Streamable HTTP).
