@@ -1,24 +1,32 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-  "name": "com.pangolinfo/amazon-mcp",
-  "description": "Pangolinfo MCP: synchronous Amazon, ecommerce, AI search, trends and profit tools.",
+  "name": "io.github.pangolinfo/pangolinfo-mcp",
+  "title": "Pangolinfo E-Commerce & Amazon Data MCP",
+  "description": "Live Amazon, 9-retailer product & review VOC, Google AI Overview SERP, and WIPO IP tools.",
+  "version": "0.13.5",
+  "websiteUrl": "https://www.pangolinfo.com/amazon-data-mcp/",
   "repository": {
     "url": "https://github.com/pangolinfo/pangolinfo-mcp",
     "source": "github"
   },
-  "version": "0.13.4",
   "remotes": [
     {
       "type": "streamable-http",
-      "url": "https://mcp.pangolinfo.com/mcp?api_key={api_key}",
-      "variables": {
-        "api_key": {
-          "description": "Your personal Pangolinfo API key. Get one at https://tool.pangolinfo.com/?sourceTag=mcp (new users receive 60 free credits).",
-          "isRequired": true,
-          "isSecret": true,
-          "format": "string"
+      "url": "https://mcp.pangolinfo.com/mcp",
+      "headers": [
+        {
+          "name": "Authorization",
+          "value": "Bearer {api_key}",
+          "variables": {
+            "api_key": {
+              "description": "Pangolinfo API key from tool.pangolinfo.com (60 free monthly Credits, no card).",
+              "isRequired": true,
+              "isSecret": true,
+              "format": "string"
+            }
+          }
         }
-      }
+      ]
     }
   ]
 }
