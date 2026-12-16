@@ -1,7 +1,7 @@
 {
   "name": "pangolinfo-mcp",
-  "version": "0.14.0",
-  "description": "Pangolinfo MCP: 24 synchronous data tools plus local introspection for Amazon, 8-platform ecommerce Search/Product/Reviews, LinkedIn Data API, AI search, trends and profit calculations.",
+  "version": "0.14.1",
+  "description": "Pangolinfo MCP: 24 synchronous data tools plus local introspection for Amazon, 10-platform ecommerce Search/Product/Reviews, LinkedIn Data API, AI search, trends and profit calculations.",
   "type": "module",
   "license": "MIT",
   "author": "Pangolinfo <support@pangolinfo.com>",

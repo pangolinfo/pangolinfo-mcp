@@ -152,12 +152,14 @@ test("profit and ecommerce schemas reject unavailable routes and asynchronous in
 test("ecommerce defaults fixed countries and rejects unsupported cross-platform parameters", async () => {
   const calls: { path: string; body: any }[] = [];
   const ctx: any = { logger, client: { async post(path: string, body: any) { calls.push({ path, body }); return { code: 0 }; } } };
-  for (const [platform, country] of [["naver", "KR"], ["samsclub", "US"], ["target", "US"], ["tiktok", "US"]]) {
+  for (const [platform, country] of [["naver", "KR"], ["samsclub", "US"], ["target", "US"], ["tiktok", "US"], ["homedepot", "US"]]) {
     const input = collectEcommerceData.inputSchema.parse({ platform, productId: "123" });
     await collectEcommerceData.execute(input, ctx);
     assert.deepEqual(calls.at(-1), { path: `/api/v1/ecommerce/${platform}/reviews`, body: { productId: "123", country } });
     assert.equal(collectEcommerceData.inputSchema.safeParse({ platform, productId: "123", country: "DE" }).success, false);
   }
+  assert.equal(collectEcommerceData.inputSchema.safeParse({ platform: "loewe", operation: "reviews", productId: "B510PNLX20-1100" }).success, false);
+  assert.equal(collectEcommerceData.inputSchema.safeParse({ platform: "loewe", operation: "product-detail", productId: "B510PNLX20-1100", country: "EU" }).success, true);
   for (const platform of ["walmart", "costco", "bestbuy"])
     assert.equal(collectEcommerceData.inputSchema.safeParse({ platform, productId: "123" }).success, false);
   for (const patch of [{ merchantId: "x" }, { storeSlug: "x" }, { originProductId: "x" }, { operation: "product-detail", page: 1 }])

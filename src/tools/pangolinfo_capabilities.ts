@@ -55,15 +55,15 @@ const TOOL_META: ToolMeta[] = [
     name: "collect_ecommerce_data",
     cost: "0.8pt/product or unique review",
     domain: "ecommerce",
-    oneLiner: { zh: "8个电商平台（含任意品牌Shopify）的商品详情、评分汇总和买家评论", en: "Product details, aggregate ratings and buyer reviews across 8 ecommerce platforms including Shopify" },
+    oneLiner: { zh: "10个电商平台（含任意品牌Shopify、Home Depot及Loewe商品详情）的商品详情、评分汇总和买家评论", en: "Product details, aggregate ratings and buyer reviews across 10 ecommerce platforms including Shopify, Home Depot and Loewe (product-detail)" },
   },
   {
     name: "search_ecommerce",
     cost: "1pt/call",
     domain: "ecommerce",
     oneLiner: {
-      zh: "8个电商平台（含Shopify品牌独立站）关键词商品搜索",
-      en: "Keyword product search across 8 ecommerce platforms including Shopify storefronts",
+      zh: "10个电商平台（含Shopify品牌独立站、Home Depot与Loewe）关键词商品搜索",
+      en: "Keyword product search across 10 ecommerce platforms including Shopify storefronts, Home Depot and Loewe",
     },
   },
   {

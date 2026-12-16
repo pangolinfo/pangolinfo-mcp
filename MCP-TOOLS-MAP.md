@@ -1,6 +1,6 @@
 # Pangolinfo MCP tool map
 
-Version 0.13.0: 25 registered tools (24 business tools plus free local introspection).
+Version 0.14.1: 25 registered tools (24 business tools plus free local introspection).
 
 ## Discovery
 

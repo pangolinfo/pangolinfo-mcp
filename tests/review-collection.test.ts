@@ -5,23 +5,26 @@ import { collectEcommerceData, ECOMMERCE_PLATFORMS } from "../src/tools/collect_
 import { searchEcommerce } from "../src/tools/search_ecommerce.js";
 import { searchNaverCafe } from "../src/tools/search_naver_cafe.js";
 
-test("all 14 public ecommerce routes and the archived Cafe tool forward the Java contract and customer auth", async () => {
+test("all 19 public ecommerce routes and the archived Cafe tool forward the Java contract and customer auth", async () => {
   const calls: {url:string;body:any;headers:Record<string,string>}[] = [];
   const client = new PangolinfoClient({apiKey:"customer-key",baseUrl:"https://test.invalid",fetchImpl:async(url,init)=>{
     calls.push({url:String(url),body:JSON.parse(init!.body as string),headers:init!.headers as Record<string,string>});
     return new Response(JSON.stringify({code:0,message:"ok",pointCost:0.8,data:{results:[]}}),{status:200});
   }});
   const ctx = {client,logger:{info(){},error(){}}};
-  for (const platform of ECOMMERCE_PLATFORMS) for (const operation of ["reviews","product-detail"] as const) {
-    await collectEcommerceData.execute(collectEcommerceData.inputSchema.parse({platform,operation,country:platform==="naver"?"KR":"US",productId:"1731028847597097308"}),ctx);
-    const call=calls.at(-1)!;
-    assert.equal(call.url,`https://test.invalid/api/v1/ecommerce/${platform}/${operation}`);
-    assert.equal(call.body.productId,"1731028847597097308");
-    assert.equal("platform" in call.body,false);
-    assert.equal("operation" in call.body,false);
+  for (const platform of ECOMMERCE_PLATFORMS) {
+    const ops = platform === "loewe" ? (["product-detail"] as const) : (["reviews", "product-detail"] as const);
+    for (const operation of ops) {
+      await collectEcommerceData.execute(collectEcommerceData.inputSchema.parse({platform,operation,country:platform==="naver"?"KR":"US",productId:"1731028847597097308"}),ctx);
+      const call=calls.at(-1)!;
+      assert.equal(call.url,`https://test.invalid/api/v1/ecommerce/${platform}/${operation}`);
+      assert.equal(call.body.productId,"1731028847597097308");
+      assert.equal("platform" in call.body,false);
+      assert.equal("operation" in call.body,false);
+    }
   }
   await searchNaverCafe.execute(searchNaverCafe.inputSchema.parse({keyword:"로보락",commentPage:20,commentPages:1}),ctx);
-  assert.equal(calls.length,17);
+  assert.equal(calls.length,20);
   assert.equal(calls.at(-1)!.body.country,"KR");
   assert.equal(calls.at(-1)!.body.commentPage,20);
   for(const call of calls) {
@@ -35,6 +38,10 @@ test("unsupported routes and TikTok pagination are rejected",()=>{
   assert.equal(collectEcommerceData.inputSchema.safeParse({platform:"coupang",country:"KR",productId:"123"}).success,false);
   assert.equal(collectEcommerceData.inputSchema.safeParse({platform:"shopify",country:"US"}).success,false);
   assert.equal(collectEcommerceData.inputSchema.safeParse({platform:"tiktok",country:"US",productId:"123",page:2}).success,false);
+  assert.equal(collectEcommerceData.inputSchema.safeParse({platform:"loewe",operation:"reviews",productId:"B510PNLX20-1100"}).success,false);
+  assert.equal(collectEcommerceData.inputSchema.safeParse({platform:"loewe",productId:"B510PNLX20-1100"}).success,false);
+  assert.equal(collectEcommerceData.inputSchema.safeParse({platform:"loewe",operation:"product-detail",country:"DE",productId:"B510PNLX20-1100"}).success,false);
+  assert.equal(collectEcommerceData.inputSchema.safeParse({platform:"homedepot",country:"CA",productId:"325480442"}).success,false);
   assert.equal(searchNaverCafe.inputSchema.safeParse({keyword:"로보락",commentPage:21}).success,false);
 });
 
@@ -55,11 +62,12 @@ test("pageSize outside the per-storefront limit is rejected locally",()=>{
     {platform:"bestbuy",country:"CA",productId:"123",pageSize:100},
     {platform:"bestbuy",country:"US",productId:"123",pageSize:20},
     {platform:"costco",country:"US",productId:"123",pageSize:100},
+    {platform:"homedepot",productId:"325480442",pageSize:100},
     {platform:"tiktok",productId:"123",page:1,pageSize:5},
   ] as const) assert.equal(collectEcommerceData.inputSchema.safeParse(input).success,true,JSON.stringify(input));
 });
 
-test("Product supports eight platforms including Shopify and rejects review-only or fixed parameters", async () => {
+test("Product supports ten platforms including Shopify, Home Depot and Loewe and rejects review-only or fixed parameters", async () => {
   const calls: any[] = [];
   const ctx: any = {client:{post:async (...args:any[])=>{ calls.push(args); return {code:0,pointCost:0.8}; }},logger:{info(){}}};
   for (const platform of ECOMMERCE_PLATFORMS) {
@@ -67,6 +75,19 @@ test("Product supports eight platforms including Shopify and rejects review-only
     await collectEcommerceData.execute(input, ctx);
     assert.equal(calls.at(-1)[0], `/api/v1/ecommerce/${platform}/product-detail`);
   }
+  // Loewe product-detail accepts hyphenated 32-char SKU and infers EU from /eur/ URL when country omitted
+  const loeweEu = collectEcommerceData.inputSchema.parse({
+    platform:"loewe",operation:"product-detail",productId:"B510PNLX20-1100-EXTRA-SKU-01234",productUrl:"https://www.loewe.com/eur/en/women/bags/puzzle/B510PNLX20-1100.html",
+  });
+  await collectEcommerceData.execute(loeweEu, ctx);
+  assert.equal(calls.at(-1)[0], "/api/v1/ecommerce/loewe/product-detail");
+  assert.equal(calls.at(-1)[1].country, "EU");
+  assert.equal(calls.at(-1)[1].productId, "B510PNLX20-1100-EXTRA-SKU-01234");
+  const loeweUs = collectEcommerceData.inputSchema.parse({
+    platform:"loewe",operation:"product-detail",productId:"B510PNLX20-1100",
+  });
+  await collectEcommerceData.execute(loeweUs, ctx);
+  assert.equal(calls.at(-1)[1].country, "US");
   // Shopify reviews accept Okendo nextPageKey and arbitrary brand productUrl without country
   const shopifyOkendo = collectEcommerceData.inputSchema.parse({
     platform:"shopify",operation:"reviews",productUrl:"https://colourpop.com/products/going-coconuts-eyeshadow-palette",page:2,nextPageKey:"/stores/uuid/reviews?cursor=2",
@@ -105,7 +126,7 @@ test("Cafe client accepts 140-second responses and aborts at 245 seconds", async
   await timeout;
 });
 
-test("search_ecommerce forwards all 8 platforms with exact payloads, defaults, and 45s timeout header", async () => {
+test("search_ecommerce forwards all 10 platforms with exact payloads, defaults, and 45s timeout header", async () => {
   const calls: { url: string; body: any; headers: Record<string, string> }[] = [];
   const client = new PangolinfoClient({
     apiKey: "customer-key",
@@ -167,6 +188,21 @@ test("search_ecommerce forwards all 8 platforms with exact payloads, defaults, a
       expectedPath: "/api/v1/ecommerce/tiktok/search",
       expectedBody: { keyword: "lip gloss", country: "US", limit: 15 },
     },
+    {
+      input: { platform: "homedepot", keyword: "cordless drill", page: 2, limit: 24 },
+      expectedPath: "/api/v1/ecommerce/homedepot/search",
+      expectedBody: { keyword: "cordless drill", country: "US", page: 2, limit: 24 },
+    },
+    {
+      input: { platform: "loewe", keyword: "puzzle bag", country: "uk", page: 3, limit: 12 },
+      expectedPath: "/api/v1/ecommerce/loewe/search",
+      expectedBody: { keyword: "puzzle bag", country: "GB", page: 3, limit: 12 },
+    },
+    {
+      input: { platform: "loewe", keyword: "flamenco" },
+      expectedPath: "/api/v1/ecommerce/loewe/search",
+      expectedBody: { keyword: "flamenco", country: "US" },
+    },
   ];
 
   for (const tc of cases) {
@@ -203,6 +239,14 @@ test("search_ecommerce validates country, domain, pagination, keyword, limit, an
     { platform: "costco", keyword: "k", country: "US", page: 20 },
     { platform: "costco", keyword: "k", country: "CA", page: 20 },
     { platform: "target", keyword: "k", page: 20 },
+    { platform: "homedepot", keyword: "drill", country: "US", page: 20 },
+    { platform: "loewe", keyword: "puzzle", country: "EU", page: 20 },
+    { platform: "loewe", keyword: "puzzle", country: "DE", page: 1 },
+    { platform: "loewe", keyword: "puzzle", country: "FR", page: 2 },
+    { platform: "loewe", keyword: "puzzle", country: "ES", page: 1 },
+    { platform: "loewe", keyword: "puzzle", country: "IT", page: 1 },
+    { platform: "loewe", keyword: "puzzle", country: "GB", page: 1 },
+    { platform: "loewe", keyword: "puzzle", country: "UK", page: 1 },
   ]) {
     assert.equal(searchEcommerce.inputSchema.safeParse(ok).success, true, JSON.stringify(ok));
   }
@@ -243,6 +287,9 @@ test("search_ecommerce validates country, domain, pagination, keyword, limit, an
     { platform: "target", keyword: "k", country: "CA" },
     { platform: "tiktok", keyword: "k", country: "GB" },
     { platform: "naver", keyword: "k", country: "US" },
+    { platform: "homedepot", keyword: "k", country: "CA" },
+    { platform: "loewe", keyword: "k", country: "JP" },
+    { platform: "loewe", keyword: "k", country: "KR" },
     // Pagination restrictions
     { platform: "walmart", keyword: "k", country: "CA", page: 2 },
     { platform: "walmart", keyword: "k", country: "US", page: 0 },
