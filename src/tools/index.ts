@@ -30,9 +30,12 @@ import { searchAmazonAlexa } from "./search_amazon_alexa.js";
 import { getAmazonAlexaQuestions } from "./get_amazon_alexa_questions.js";
 import { pangolinfoCapabilities } from "./pangolinfo_capabilities.js";
 import { collectEcommerceData } from "./collect_ecommerce_data.js";
+import { searchEcommerce } from "./search_ecommerce.js";
+import { collectLinkedinData } from "./collect_linkedin_data.js";
+import { searchLinkedin } from "./search_linkedin.js";
 
 /**
- * 22 个工具：21 个同步业务工具 + 1 个本地自省工具。
+ * 25 个工具：24 个同步业务工具 + 1 个本地自省工具。
  * pangolinfo_capabilities 放在第一位 — 这是 AI 第一次接入时建议先调的自省接口。
  * 注：scrape_url 通用逃生口于 0.6.0 新增。
  *     search_amazon_alexa (Rufus): 0.5.0 移除 → 0.6.1 加回 → 0.6.2 移除 → 0.6.3 恢复
@@ -42,6 +45,9 @@ import { collectEcommerceData } from "./collect_ecommerce_data.js";
 export const tools: Tool[] = [
   pangolinfoCapabilities,
   collectEcommerceData,
+  searchEcommerce,
+  collectLinkedinData,
+  searchLinkedin,
   searchAmazon,
   getAmazonProduct,
   getAmazonVideos,

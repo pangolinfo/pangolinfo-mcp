@@ -1,17 +1,17 @@
 # Pangolinfo MCP
 
-One MCP service for synchronous Amazon research, ecommerce Product and Reviews, AI search, keyword trends and profit calculations.
+One MCP service for synchronous Amazon research, 8-platform ecommerce Search / Product / Reviews, LinkedIn data collection & search, AI search, keyword trends and profit calculations.
 
 > **Official Product Pages & Pricing**
 > - **MCP Landing Page**: [Pangolinfo Amazon Data MCP](https://www.pangolinfo.com/amazon-data-mcp/)
 > - **Underlying APIs**: [Amazon Scraper API](https://www.pangolinfo.com/amazon-scraper-api/) · [Amazon Reviews API](https://www.pangolinfo.com/amazon-review-api/) · [Google AI Overview SERP API](https://www.pangolinfo.com/ai-overview-serp-api/)
 > - **Free Tier & Benchmarks**: [Pricing (60 Free Credits/month, no card required)](https://www.pangolinfo.com/pricing/) · [2026 Live Amazon Scraping API Benchmark](https://www.pangolinfo.com/amazon-scraping-api-benchmark/)
 
-- **Version:** 0.13.0
-- **Tools:** 22 total, including 21 business tools and free local `pangolinfo_capabilities`.
+- **Version:** 0.14.0
+- **Tools:** 25 total, including 24 business tools and free local `pangolinfo_capabilities`.
 - **Hosted endpoint:** `https://mcp.pangolinfo.com/mcp` (Streamable HTTP).
 - **Authentication:** your Pangolinfo API key; existing endpoint and client configuration remain valid.
-- **Scope:** seven ecommerce platforms, existing Amazon/category/niche tools and V1/V2 synchronous APIs. Social media, all V3 APIs and asynchronous jobs/callbacks/polling are excluded.
+- **Scope:** eight ecommerce platforms (including Shopify storefronts and keyword search), LinkedIn entity collection & search, existing Amazon/category/niche tools and V1/V2 synchronous APIs. Social media, all V3 APIs and asynchronous jobs/callbacks/polling are excluded.
 
 ## Upgrade from 0.10.x
 
@@ -256,7 +256,7 @@ If you're calling the endpoint directly (not through a standard MCP client):
 
 ---
 
-## Tools (21 total)
+## Tools (25 total)
 
 | Tool | Capability | Points |
 | --- | --- | --- |
@@ -280,7 +280,10 @@ If you're calling the endpoint directly (not through a standard MCP client):
 | `scrape_url` | Generic Amazon pages; includes competing offers | Format/parser-specific; offers 1 |
 | `search_amazon_alexa` | Alexa Agent answers | 6/answered turn |
 | `get_amazon_alexa_questions` | Alexa Listing questions and answers | 0/5 discovery + 20/answered region, max 45 |
-| `collect_ecommerce_data` | Seven-platform Product and Reviews | 0.8/product or unique review |
+| `collect_ecommerce_data` | Eight-platform Product and Reviews (including Shopify) | 0.8/product or unique review |
+| `search_ecommerce` | Eight-platform ecommerce keyword product search (including Shopify storefronts) | 1/call |
+| `collect_linkedin_data` | LinkedIn company, profile, post and job details | 0.8/call |
+| `search_linkedin` | LinkedIn jobs, people, company-employees and discover-posts | max(1, count) × 0.8/call |
 | `calculate_amazon_profit` | US/JP FBA and merchant-fulfilled fees, profit and margin | 5 |
 
 Billing follows the corresponding REST API rules. Preserve `pointCost` when returned; an absent field does not mean zero cost. Revenue Calculator does not return `pointCost` and costs a fixed 5 points per successful call. Unavailable-ASIN and redirect outcomes have their own billing rules.
@@ -301,7 +304,7 @@ Profit calculation has a 180-second local wait budget; allow at least 210 second
 {"platform":"walmart","operation":"product-detail","country":"US","productId":"103158059"}
 ```
 
-Product combines details and aggregate ratings; Reviews returns buyer reviews. See [ecommerce parameters](docs/review-collection.md) and the [MCP tool reference](https://docs.pangolinfo.com/en-help-center/mcp/tools).
+Product combines details and aggregate ratings; Reviews returns buyer reviews. Use `search_ecommerce` (1 point/call) to discover matching `productId`/`productUrl` values across all 8 platforms before calling `collect_ecommerce_data`. See [ecommerce parameters](docs/review-collection.md), [LinkedIn parameters](docs/linkedin.md) and the [MCP tool reference](https://docs.pangolinfo.com/en-help-center/mcp/tools).
 
 For competing offers, call `scrape_url` with `parserName=amzFollowSeller` and either an ASIN in `content` or an Amazon product URL. Each returned item includes `soldBy`, `hasSoldByLink` (linked seller name vs. plain text), and optional `isFeatured` for the featured offer.
 
@@ -317,7 +320,7 @@ US `search_amazon_alexa` queries optionally accept `asin` or a product `url`; bo
 
 For product subtitles/highlights, read `get_amazon_product` JSON at `data.json[0].data.results[0].itemHighlights`. The parser normalizes the dedicated subtitle, the main-title suffix, or an already parsed `Item Highlight(s)` attribute into this string; it is empty when unavailable.
 
-> **Plus a free local call:** `pangolinfo_capabilities` returns the full tool catalog, canonical workflows, and usage tips with no backend round-trip (**0** credits). It is a self-introspection helper, one of the 22 registered tools, alongside 21 business tools.
+> **Plus a free local call:** `pangolinfo_capabilities` returns the full tool catalog, canonical workflows, and usage tips with no backend round-trip (**0** credits). It is a self-introspection helper, one of the 25 registered tools, alongside 24 business tools.
 
 Default marketplace is **Amazon US** (`marketplaceId=ATVPDKIKX0DER`, `zip=90001`). Override per call via tool arguments.
 
@@ -389,7 +392,7 @@ After restarting your AI client, ask it:
 
 > List all available `pangolinfo` MCP tools.
 
-You should see 22 tools (21 business tools plus free introspection). Then try:
+You should see 25 tools (24 business tools plus free introspection). Then try:
 
 > Use `pangolinfo_capabilities` with mode "summary".
 
@@ -423,7 +426,7 @@ src/
 ├── i18n.ts             zh/en translation lookup
 └── tools/
     ├── _types.ts             Tool / ToolContext type definitions
-    ├── index.ts              Tool registry (22 total, including capabilities)
+    ├── index.ts              Tool registry (25 total, including capabilities)
     └── <verb_noun>.ts        One file per tool
 ```
 

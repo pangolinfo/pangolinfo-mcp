@@ -58,6 +58,33 @@ const TOOL_META: ToolMeta[] = [
     oneLiner: { zh: "8个电商平台（含任意品牌Shopify）的商品详情、评分汇总和买家评论", en: "Product details, aggregate ratings and buyer reviews across 8 ecommerce platforms including Shopify" },
   },
   {
+    name: "search_ecommerce",
+    cost: "1pt/call",
+    domain: "ecommerce",
+    oneLiner: {
+      zh: "8个电商平台（含Shopify品牌独立站）关键词商品搜索",
+      en: "Keyword product search across 8 ecommerce platforms including Shopify storefronts",
+    },
+  },
+  {
+    name: "collect_linkedin_data",
+    cost: "0.8pt/call",
+    domain: "linkedin",
+    oneLiner: {
+      zh: "LinkedIn 公司主页、个人档案、帖子和职位详情采集",
+      en: "Collect LinkedIn company, profile, post and job details",
+    },
+  },
+  {
+    name: "search_linkedin",
+    cost: "max(1, count) * 0.8pt/call",
+    domain: "linkedin",
+    oneLiner: {
+      zh: "LinkedIn 职位搜索、人物检索、公司员工清单和帖子/文章发现",
+      en: "Search LinkedIn jobs, people, company employees and discover posts/articles",
+    },
+  },
+  {
     name: "search_amazon",
     cost: "1pt/~5s",
     domain: "amazon",
@@ -279,12 +306,35 @@ const WORKFLOWS = [
       en: "Pull seller.id from one known ASIN, then enumerate the seller's full catalog.",
     },
   },
+  {
+    title: { zh: "🛒 跨平台电商搜品与评论分析", en: "🛒 Multi-platform ecommerce search → product & reviews" },
+    steps: [
+      "search_ecommerce",
+      "collect_ecommerce_data (operation='product-detail')",
+      "collect_ecommerce_data (operation='reviews')",
+    ],
+    note: {
+      zh: "先用 search_ecommerce 按关键词定位目标商品 ID/URL（固定1积点/次），再用 collect_ecommerce_data 拉详情评分与买家评论。",
+      en: "Find matching product IDs/URLs with search_ecommerce (fixed 1 pt/call), then fetch product details, aggregate ratings and buyer reviews via collect_ecommerce_data.",
+    },
+  },
+  {
+    title: { zh: "💼 LinkedIn 发现与详情深挖", en: "💼 LinkedIn discovery → detail enrichment" },
+    steps: [
+      "search_linkedin (entity='people' / 'company-employees' / 'jobs' / 'discover-posts')",
+      "collect_linkedin_data (entity='profile' / 'company' / 'job' / 'post')",
+    ],
+    note: {
+      zh: "先用 search_linkedin 检索人物、公司员工、职位或帖子链接（按 max(1, count)*0.8 积点计费），再按目标调 collect_linkedin_data 获取完整详情（0.8积点/次）。",
+      en: "Discover people, company employees, jobs or posts with search_linkedin (max(1, count) * 0.8 pts/call), then enrich individual records with collect_linkedin_data (0.8 pts/call).",
+    },
+  },
 ];
 
 const TIPS = [
   {
-    zh: "利润计算每次5积点；Amazon评论每页5积点，先取一页再扩大范围。电商Product每商品0.8积点，Reviews每条唯一评论0.8积点。",
-    en: "Profit calculations cost 5 points; Amazon reviews cost 5 points/page. Start with one review page before scaling. Ecommerce Product costs 0.8 points/product and Reviews cost 0.8 points/unique review.",
+    zh: "利润计算每次5积点；Amazon评论每页5积点，先取一页再扩大范围。电商搜索每次1积点，电商Product每商品0.8积点、Reviews每条唯一评论0.8积点；LinkedIn详情0.8积点/次，LinkedIn检索按 max(1, count)*0.8 积点计费。",
+    en: "Profit calculations cost 5 points; Amazon reviews cost 5 points/page. Start with one review page before scaling. Ecommerce search costs 1 point/call, Product costs 0.8 points/product, and Reviews cost 0.8 points/unique review; LinkedIn detail costs 0.8 points/call and LinkedIn search costs max(1, count) * 0.8 points/call.",
   },
   {
     zh: "Amazon 采集工具统一返回结构化 JSON，按对应接口的 JSON 费率计费。",
