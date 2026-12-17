@@ -5,7 +5,7 @@ import { collectEcommerceData, ECOMMERCE_PLATFORMS } from "../src/tools/collect_
 import { searchEcommerce } from "../src/tools/search_ecommerce.js";
 import { searchNaverCafe } from "../src/tools/search_naver_cafe.js";
 
-test("all 18 public ecommerce routes and the archived Cafe tool forward the Java contract and customer auth", async () => {
+test("all 20 public ecommerce routes and the archived Cafe tool forward the Java contract and customer auth", async () => {
   const calls: {url:string;body:any;headers:Record<string,string>}[] = [];
   const client = new PangolinfoClient({apiKey:"customer-key",baseUrl:"https://test.invalid",fetchImpl:async(url,init)=>{
     calls.push({url:String(url),body:JSON.parse(init!.body as string),headers:init!.headers as Record<string,string>});
@@ -23,7 +23,7 @@ test("all 18 public ecommerce routes and the archived Cafe tool forward the Java
     }
   }
   await searchNaverCafe.execute(searchNaverCafe.inputSchema.parse({keyword:"로보락",commentPage:20,commentPages:1}),ctx);
-  assert.equal(calls.length,19);
+  assert.equal(calls.length,21);
   assert.equal(calls.at(-1)!.body.country,"KR");
   assert.equal(calls.at(-1)!.body.commentPage,20);
   for(const call of calls) {
@@ -38,6 +38,7 @@ test("unsupported routes and TikTok pagination are rejected",()=>{
   assert.equal(collectEcommerceData.inputSchema.safeParse({platform:"shopify",country:"US"}).success,false);
   assert.equal(collectEcommerceData.inputSchema.safeParse({platform:"tiktok",country:"US",productId:"123",page:2}).success,false);
   assert.equal(collectEcommerceData.inputSchema.safeParse({platform:"homedepot",country:"CA",productId:"325480442"}).success,false);
+  assert.equal(collectEcommerceData.inputSchema.safeParse({platform:"lowes",country:"CA",productId:"5014148635"}).success,false);
   assert.equal(searchNaverCafe.inputSchema.safeParse({keyword:"로보락",commentPage:21}).success,false);
 });
 
@@ -59,11 +60,12 @@ test("pageSize outside the per-storefront limit is rejected locally",()=>{
     {platform:"bestbuy",country:"US",productId:"123",pageSize:20},
     {platform:"costco",country:"US",productId:"123",pageSize:100},
     {platform:"homedepot",productId:"325480442",pageSize:100},
+    {platform:"lowes",productId:"5014148635",pageSize:100},
     {platform:"tiktok",productId:"123",page:1,pageSize:5},
   ] as const) assert.equal(collectEcommerceData.inputSchema.safeParse(input).success,true,JSON.stringify(input));
 });
 
-test("Product supports nine platforms including Shopify and Home Depot and rejects review-only or fixed parameters", async () => {
+test("Product supports ten platforms including Shopify, Home Depot and Lowe's and rejects review-only or fixed parameters", async () => {
   const calls: any[] = [];
   const ctx: any = {client:{post:async (...args:any[])=>{ calls.push(args); return {code:0,pointCost:0.8}; }},logger:{info(){}}};
   for (const platform of ECOMMERCE_PLATFORMS) {
@@ -109,7 +111,7 @@ test("Cafe client accepts 140-second responses and aborts at 245 seconds", async
   await timeout;
 });
 
-test("search_ecommerce forwards all 9 platforms with exact payloads, defaults, and 45s timeout header", async () => {
+test("search_ecommerce forwards all 10 platforms with exact payloads, defaults, and 45s timeout header", async () => {
   const calls: { url: string; body: any; headers: Record<string, string> }[] = [];
   const client = new PangolinfoClient({
     apiKey: "customer-key",
@@ -176,6 +178,11 @@ test("search_ecommerce forwards all 9 platforms with exact payloads, defaults, a
       expectedPath: "/api/v1/ecommerce/homedepot/search",
       expectedBody: { keyword: "cordless drill", country: "US", page: 2, limit: 24 },
     },
+    {
+      input: { platform: "lowes", keyword: "cordless drill", page: 2, limit: 24 },
+      expectedPath: "/api/v1/ecommerce/lowes/search",
+      expectedBody: { keyword: "cordless drill", country: "US", page: 2, limit: 24 },
+    },
   ];
 
   for (const tc of cases) {
@@ -213,6 +220,7 @@ test("search_ecommerce validates country, domain, pagination, keyword, limit, an
     { platform: "costco", keyword: "k", country: "CA", page: 20 },
     { platform: "target", keyword: "k", page: 20 },
     { platform: "homedepot", keyword: "drill", country: "US", page: 20 },
+    { platform: "lowes", keyword: "drill", country: "US", page: 20 },
   ]) {
     assert.equal(searchEcommerce.inputSchema.safeParse(ok).success, true, JSON.stringify(ok));
   }
@@ -254,6 +262,7 @@ test("search_ecommerce validates country, domain, pagination, keyword, limit, an
     { platform: "tiktok", keyword: "k", country: "GB" },
     { platform: "naver", keyword: "k", country: "US" },
     { platform: "homedepot", keyword: "k", country: "CA" },
+    { platform: "lowes", keyword: "k", country: "CA" },
     // Pagination restrictions
     { platform: "walmart", keyword: "k", country: "CA", page: 2 },
     { platform: "walmart", keyword: "k", country: "US", page: 0 },

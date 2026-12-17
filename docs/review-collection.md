@@ -2,7 +2,7 @@
 
 ## Keyword Search (`search_ecommerce`)
 
-`search_ecommerce` exposes keyword product search across all 9 open platforms (`shopify`, `walmart`, `costco`, `bestbuy`, `samsclub`, `target`, `naver`, `tiktok`, `homedepot`). Requests use the customer's Pangolinfo Bearer key and post to `/api/v1/ecommerce/{platform}/search`.
+`search_ecommerce` exposes keyword product search across all 10 open platforms (`shopify`, `walmart`, `costco`, `bestbuy`, `samsclub`, `target`, `naver`, `tiktok`, `homedepot`, `lowes`). Requests use the customer's Pangolinfo Bearer key and post to `/api/v1/ecommerce/{platform}/search`.
 
 - **Billing:** Fixed **1 point per successful call**. Local validation errors, timeouts, and service failures are free.
 - **Timeout:** 45-second upstream search deadline (`X-Timeout-Ms: 45000`), with a 60-second local client abort budget (45s + 15s margin).
@@ -21,6 +21,7 @@
 | `naver` | Optional (defaults to `KR`; only `KR`) | Forbidden | Forbidden | 1–50 (default 20) |
 | `tiktok` | Optional (defaults to `US`; only `US`) | Forbidden | Forbidden | 1–50 (default 20) |
 | `homedepot` | Optional (defaults to `US`; only `US`) | Forbidden | 1–20 (`US`) | 1–50 (default 20) |
+| `lowes` | Optional (defaults to `US`; only `US`) | Forbidden | 1–20 (`US`) | 1–50 (default 20) |
 
 Returned items include `productId` / `productUrl` ready to chain into `collect_ecommerce_data`.
 
@@ -28,11 +29,11 @@ Returned items include `productId` / `productUrl` ready to chain into `collect_e
 
 ## Product and Reviews (`collect_ecommerce_data`)
 
-`collect_ecommerce_data` exposes `product-detail` and `reviews` across 9 open platforms: Shopify, Walmart, Costco, Best Buy, Sam's Club, Target, Naver Shopping, TikTok Shop, and Home Depot. Requests use the customer's Pangolinfo Bearer key and post to `/api/v1/ecommerce/{platform}/{operation}`.
+`collect_ecommerce_data` exposes `product-detail` and `reviews` across 10 open platforms: Shopify, Walmart, Costco, Best Buy, Sam's Club, Target, Naver Shopping, TikTok Shop, Home Depot, and Lowe's. Requests use the customer's Pangolinfo Bearer key and post to `/api/v1/ecommerce/{platform}/{operation}`.
 
 Product combines `data.product` details with `data.productSummary` ratings at 0.8 points/product. Reviews returns `data.results`, at 0.8 points/unique review. Product has no pagination, `nextPageKey`, or `allowStale`. For any Shopify brand storefront, pass `productUrl` to auto-detect major review plugins (Judge.me, Okendo, Yotpo, Bazaarvoice, Stamped, Loox); Okendo `page > 1` uses `nextPageKey`. The legacy `product-summary` operation stays outside this MCP catalog; use Product (`operation="product-detail"`) for ratings. REST backends remain unchanged.
 
-Provide `productId` or `productUrl`. Walmart/Costco/Best Buy require `country`. Sam's Club/Target/TikTok Shop/Home Depot default to `US`, Naver Shopping defaults to `KR`, and Shopify brand `productUrl` defaults to `US`. Fixed-country callers can omit `country`. Only Naver accepts `originProductId`/`merchantId`/`storeSlug`. TikTok Shop returns five recommended reviews; omit sort and pagination. Home Depot reviews support `pageSize` 1–100 (default 10). Other pagination follows the corresponding platform REST API.
+Provide `productId` or `productUrl`. Walmart/Costco/Best Buy require `country`. Sam's Club/Target/TikTok Shop/Home Depot/Lowe's default to `US`, Naver Shopping defaults to `KR`, and Shopify brand `productUrl` defaults to `US`. Fixed-country callers can omit `country`. Only Naver accepts `originProductId`/`merchantId`/`storeSlug`. TikTok Shop returns five recommended reviews; omit sort and pagination. Home Depot and Lowe's reviews support `pageSize` 1–100 (default 10). Other pagination follows the corresponding platform REST API.
 
 Explicitly confirmed invalid IDs/URLs or missing products cost 0.8 points and remain errors. Local validation errors, timeouts, service failures and valid empty reviews are free. Separate requests are billed separately. Inspect `pointCost`, `error`, `ratingMeta`, `ratingWarnings` and `missingFields` rather than inferring missing data.
 
