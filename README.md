@@ -11,7 +11,7 @@ One MCP service for synchronous Amazon research, 10-platform ecommerce Search / 
 - **Tools:** 25 total, including 24 business tools and free local `pangolinfo_capabilities`.
 - **Hosted endpoint:** `https://mcp.pangolinfo.com/mcp` (Streamable HTTP).
 - **Authentication:** your Pangolinfo API key; existing endpoint and client configuration remain valid.
-- **Scope:** ten ecommerce platforms (including Shopify storefronts, Home Depot, Loewe search/product, and keyword search), LinkedIn entity collection & search, existing Amazon/category/niche tools and V1/V2 synchronous APIs. Social media, all V3 APIs and asynchronous jobs/callbacks/polling are excluded.
+- **Scope:** nine ecommerce platforms (including Shopify storefronts, Home Depot, and keyword search), LinkedIn entity collection & search, existing Amazon/category/niche tools and V1/V2 synchronous APIs. Social media, all V3 APIs and asynchronous jobs/callbacks/polling are excluded.
 
 ## Upgrade from 0.10.x
 
@@ -280,8 +280,8 @@ If you're calling the endpoint directly (not through a standard MCP client):
 | `scrape_url` | Generic Amazon pages; includes competing offers | Format/parser-specific; offers 1 |
 | `search_amazon_alexa` | Alexa Agent answers | 6/answered turn |
 | `get_amazon_alexa_questions` | Alexa Listing questions and answers | 0/5 discovery + 20/answered region, max 45 |
-| `collect_ecommerce_data` | Ten-platform Product and Reviews (including Shopify, Home Depot; Loewe product-detail) | 0.8/product or unique review |
-| `search_ecommerce` | Ten-platform ecommerce keyword product search (including Shopify storefronts, Home Depot, Loewe) | 1/call |
+| `collect_ecommerce_data` | Nine-platform Product and Reviews (including Shopify, Home Depot) | 0.8/product or unique review |
+| `search_ecommerce` | Nine-platform ecommerce keyword product search (including Shopify storefronts, Home Depot) | 1/call |
 | `collect_linkedin_data` | LinkedIn company, profile, post and job details | 0.8/call |
 | `search_linkedin` | LinkedIn jobs, people, company-employees and discover-posts | max(1, count) × 0.8/call |
 | `calculate_amazon_profit` | US/JP FBA and merchant-fulfilled fees, profit and margin | 5 |
@@ -304,7 +304,7 @@ Profit calculation has a 180-second local wait budget; allow at least 210 second
 {"platform":"walmart","operation":"product-detail","country":"US","productId":"103158059"}
 ```
 
-Product combines details and aggregate ratings (except Loewe, which returns product details only); Reviews returns buyer reviews. Use `search_ecommerce` (1 point/call) to discover matching `productId`/`productUrl` values across all 10 platforms before calling `collect_ecommerce_data`. See [ecommerce parameters](docs/review-collection.md), [LinkedIn parameters](docs/linkedin.md) and the [MCP tool reference](https://docs.pangolinfo.com/en-help-center/mcp/tools).
+Product combines details and aggregate ratings; Reviews returns buyer reviews. Use `search_ecommerce` (1 point/call) to discover matching `productId`/`productUrl` values across all 9 platforms before calling `collect_ecommerce_data`. See [ecommerce parameters](docs/review-collection.md), [LinkedIn parameters](docs/linkedin.md) and the [MCP tool reference](https://docs.pangolinfo.com/en-help-center/mcp/tools).
 
 For competing offers, call `scrape_url` with `parserName=amzFollowSeller` and either an ASIN in `content` or an Amazon product URL. Each returned item includes `soldBy`, `hasSoldByLink` (linked seller name vs. plain text), and optional `isFeatured` for the featured offer.
 
