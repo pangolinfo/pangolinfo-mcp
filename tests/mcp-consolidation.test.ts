@@ -183,7 +183,7 @@ test("response-size multipliers are capped at the schema boundary", () => {
 test("discovery matches the registered synchronous catalog and all workflow tools exist", async () => {
   const capabilities: any = await pangolinfoCapabilities.execute({ detail: "full" }, {} as any);
   const names = tools.map(tool => tool.name);
-  assert.equal(names.length, 25);
+  assert.equal(names.length, 24);
   assert.equal(new Set(names).size, names.length);
   assert.equal(capabilities.wireTotalCount, names.length);
   assert.equal(capabilities.businessToolCount, names.length - 1);
@@ -206,7 +206,7 @@ test("built stdio tools/list and capabilities agree in both languages without ba
     try {
       await client.connect(transport);
       const listed = await client.listTools();
-      assert.equal(listed.tools.length, 25);
+      assert.equal(listed.tools.length, 24);
       const catalog = JSON.stringify(listed);
       assert.doesNotMatch(catalog, /collect_social_data|search_naver_cafe|search_local_maps|wipo_search|callbackUrl|\/api\/v3\/|serper|bright\s*data/i);
       const profit = listed.tools.find(tool => tool.name === "calculate_amazon_profit")!;

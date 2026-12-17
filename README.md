@@ -8,7 +8,7 @@ One MCP service for synchronous Amazon research, 10-platform ecommerce Search / 
 > - **Free Tier & Benchmarks**: [Pricing (60 Free Credits/month, no card required)](https://www.pangolinfo.com/pricing/) · [2026 Live Amazon Scraping API Benchmark](https://www.pangolinfo.com/amazon-scraping-api-benchmark/)
 
 - **Version:** 0.14.1
-- **Tools:** 25 total, including 24 business tools and free local `pangolinfo_capabilities`.
+- **Tools:** 24 total, including 23 business tools and free local `pangolinfo_capabilities`.
 - **Hosted endpoint:** `https://mcp.pangolinfo.com/mcp` (Streamable HTTP).
 - **Authentication:** your Pangolinfo API key; existing endpoint and client configuration remain valid.
 - **Scope:** nine ecommerce platforms (including Shopify storefronts, Home Depot, and keyword search), LinkedIn entity collection & search, existing Amazon/category/niche tools and V1/V2 synchronous APIs. Social media, all V3 APIs and asynchronous jobs/callbacks/polling are excluded.
@@ -256,14 +256,13 @@ If you're calling the endpoint directly (not through a standard MCP client):
 
 ---
 
-## Tools (25 total)
+## Tools (24 total)
 
 | Tool | Capability | Points |
 | --- | --- | --- |
 | `pangolinfo_capabilities` | Current catalog and workflows; no backend call | Free |
 | `search_amazon` | Amazon keyword search. Optional `platform` selects `pc` (default) or `mobile` (Amazon US, fixed ZIP 10041). Also available in `scrape_url` with `parserName=amzKeyword`. | 1/page |
 | `get_amazon_product` | Amazon product details | 1/page |
-| `get_amazon_videos` | Amazon main-media popup, Premium A+ and Product Videos | 1 point per successful snapshot |
 | `get_amazon_delivery_time` | Product details plus delivery estimates | 2 |
 | `get_amazon_reviews` | Amazon buyer reviews with optional `filterByKeyword` | 5/page |
 | `list_bestsellers` | Best sellers | 1/page |
@@ -320,7 +319,7 @@ US `search_amazon_alexa` queries optionally accept `asin` or a product `url`; bo
 
 For product subtitles/highlights, read `get_amazon_product` JSON at `data.json[0].data.results[0].itemHighlights`. The parser normalizes the dedicated subtitle, the main-title suffix, or an already parsed `Item Highlight(s)` attribute into this string; it is empty when unavailable.
 
-> **Plus a free local call:** `pangolinfo_capabilities` returns the full tool catalog, canonical workflows, and usage tips with no backend round-trip (**0** credits). It is a self-introspection helper, one of the 25 registered tools, alongside 24 business tools.
+> **Plus a free local call:** `pangolinfo_capabilities` returns the full tool catalog, canonical workflows, and usage tips with no backend round-trip (**0** credits). It is a self-introspection helper, one of the 24 registered tools, alongside 23 business tools.
 
 Default marketplace is **Amazon US** (`marketplaceId=ATVPDKIKX0DER`, `zip=90001`). Override per call via tool arguments.
 
@@ -392,7 +391,7 @@ After restarting your AI client, ask it:
 
 > List all available `pangolinfo` MCP tools.
 
-You should see 25 tools (24 business tools plus free introspection). Then try:
+You should see 24 tools (23 business tools plus free introspection). Then try:
 
 > Use `pangolinfo_capabilities` with mode "summary".
 
@@ -426,7 +425,7 @@ src/
 ├── i18n.ts             zh/en translation lookup
 └── tools/
     ├── _types.ts             Tool / ToolContext type definitions
-    ├── index.ts              Tool registry (25 total, including capabilities)
+    ├── index.ts              Tool registry (24 total, including capabilities)
     └── <verb_noun>.ts        One file per tool
 ```
 
