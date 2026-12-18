@@ -6,7 +6,6 @@ import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js"
 import { PangolinfoClient } from "../src/client.js";
 import { calculateAmazonProfit } from "../src/tools/calculate_amazon_profit.js";
 import { collectEcommerceData } from "../src/tools/collect_ecommerce_data.js";
-import { getCategoryPaths } from "../src/tools/get_category_paths.js";
 import { tools } from "../src/tools/index.js";
 import { pangolinfoCapabilities } from "../src/tools/pangolinfo_capabilities.js";
 import { PangolinfoError, codeFromBizCode, hintFor } from "../src/errors.js";
@@ -173,17 +172,12 @@ test("response-size multipliers are capped at the schema boundary", () => {
   assert.equal(collectEcommerceData.inputSchema.safeParse({ ...base, pageSize: 100 }).success, true);
   assert.equal(collectEcommerceData.inputSchema.safeParse({ ...base, includeNative: true, pageSize: 20 }).success, true);
   assert.equal(collectEcommerceData.inputSchema.safeParse({ ...base, includeNative: true, pageSize: 100 }).success, false);
-
-  const ids = (n: number) => Array.from({ length: n }, (_, i) => String(1000 + i));
-  assert.equal(getCategoryPaths.inputSchema.safeParse({ categoryIds: ids(100) }).success, true);
-  assert.equal(getCategoryPaths.inputSchema.safeParse({ categoryIds: ids(101) }).success, false);
-  assert.equal(getCategoryPaths.inputSchema.safeParse({ categoryIds: ["9".repeat(65)] }).success, false);
 });
 
 test("discovery matches the registered synchronous catalog and all workflow tools exist", async () => {
   const capabilities: any = await pangolinfoCapabilities.execute({ detail: "full" }, {} as any);
   const names = tools.map(tool => tool.name);
-  assert.equal(names.length, 24);
+  assert.equal(names.length, 19);
   assert.equal(new Set(names).size, names.length);
   assert.equal(capabilities.wireTotalCount, names.length);
   assert.equal(capabilities.businessToolCount, names.length - 1);
@@ -191,7 +185,8 @@ test("discovery matches the registered synchronous catalog and all workflow tool
   assert.deepEqual(capabilities.fullDescriptions.map((tool: any) => tool.name).sort(), [...names].sort());
   assert.doesNotMatch(JSON.stringify(capabilities), /serper|bright\s*data/i);
   for (const workflow of capabilities.workflows) for (const step of workflow.steps) assert.ok(names.includes(step.split(/[ (]/)[0]), step);
-  for (const excluded of ["collect_social_data", "search_naver_cafe", "search_local_maps", "wipo_search", "pacer_search", "get_extraction_result"]) {
+  for (const excluded of ["collect_social_data", "search_naver_cafe", "search_local_maps", "wipo_search", "pacer_search", "get_extraction_result",
+    "search_categories", "get_category_children", "get_category_paths", "filter_categories", "filter_niches"]) {
     assert.equal(names.includes(excluded), false);
     assert.equal(JSON.stringify(capabilities).includes(excluded), false);
   }
@@ -206,9 +201,10 @@ test("built stdio tools/list and capabilities agree in both languages without ba
     try {
       await client.connect(transport);
       const listed = await client.listTools();
-      assert.equal(listed.tools.length, 24);
+      assert.equal(listed.tools.length, 19);
       const catalog = JSON.stringify(listed);
       assert.doesNotMatch(catalog, /collect_social_data|search_naver_cafe|search_local_maps|wipo_search|callbackUrl|\/api\/v3\/|serper|bright\s*data/i);
+      assert.doesNotMatch(catalog, /search_categories|get_category_children|get_category_paths|filter_categories|filter_niches|amzscope/i);
       const profit = listed.tools.find(tool => tool.name === "calculate_amazon_profit")!;
       assert.deepEqual(profit.inputSchema.required, ["asin", "country"]);
       const result: any = await client.callTool({ name: "pangolinfo_capabilities", arguments: { detail: "full" } });

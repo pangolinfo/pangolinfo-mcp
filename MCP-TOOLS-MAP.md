@@ -1,6 +1,6 @@
 # Pangolinfo MCP tool map
 
-Version 0.14.4: 24 registered tools (23 business tools plus free local introspection).
+Version 0.15.0: 19 registered tools (18 business tools plus free local introspection).
 
 ## Discovery
 
@@ -11,8 +11,7 @@ Call `pangolinfo_capabilities()` first. `tools/list` provides the actual input s
 | Goal | Tool sequence |
 | --- | --- |
 | Amazon product research | search_amazon → get_amazon_product → get_amazon_reviews → calculate_amazon_profit |
-| Category discovery | search_categories → get_category_children → get_category_paths → list_category_products |
-| Category/niche analytics | filter_categories → filter_niches → get_amazon_product |
+| Category browsing | get_amazon_product(category_id) → list_category_products → get_amazon_product |
 | Seller research | get_amazon_product → list_seller_products |
 | Rankings | list_bestsellers → list_new_releases → keyword_trends |
 | External demand | keyword_trends → ai_search |
@@ -21,11 +20,11 @@ Call `pangolinfo_capabilities()` first. `tools/list` provides the actual input s
 | Competing offers | scrape_url(parserName=amzFollowSeller) |
 | Alexa research | search_amazon_alexa / get_amazon_alexa_questions |
 
-Profit calculation accepts US/JP only and costs a fixed 5 points per successful call; its response does not include pointCost. Missing pointCost does not mean free. Ecommerce search costs a fixed 1 point per successful call (45s upstream timeout); Ecommerce Product returns details plus aggregate ratings at 0.8 points/product; Reviews costs 0.8 points/unique review. LinkedIn detail collection costs 0.8 points/call (including confirmed 404); LinkedIn search costs `max(1, count) * 0.8` points/call (empty results bill the 0.8-point minimum). README.md lists all 24 tools.
+Profit calculation accepts US/JP only and costs a fixed 5 points per successful call; its response does not include pointCost. Missing pointCost does not mean free. Ecommerce search costs a fixed 1 point per successful call (45s upstream timeout); Ecommerce Product returns details plus aggregate ratings at 0.8 points/product; Reviews costs 0.8 points/unique review. LinkedIn detail collection costs 0.8 points/call (including confirmed 404); LinkedIn search costs `max(1, count) * 0.8` points/call (empty results bill the 0.8-point minimum). README.md lists all 19 tools.
 
 ## Boundaries
 
-Social collectors, Naver Cafe, V3 maps/WIPO/PACER, callbacks and asynchronous task interfaces are not registered. Source files retained in src/tools are historical implementations, not available tools. Account registration and billing stay outside the MCP tool surface.
+Social collectors, Naver Cafe, V3 maps/WIPO/PACER, category/niche analytics (amzscope, removed in 0.15.0), callbacks and asynchronous task interfaces are not registered. Source files retained in src/tools are historical implementations, not available tools. Account registration and billing stay outside the MCP tool surface.
 
 ## Response semantics
 

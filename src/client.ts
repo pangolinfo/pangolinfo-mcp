@@ -83,8 +83,7 @@ export class PangolinfoClient {
     // The deadline is derived from the backend `timeout` the tool already
     // asked for (slow tools pass body.timeout = 60s..240s) plus a margin,
     // so we always give the backend a chance to return its OWN structured
-    // error before we pull the plug. Tools without a body.timeout (the
-    // amzscope filter/category endpoints) get the DEFAULT_FLOOR.
+    // error before we pull the plug. Tools without a body.timeout get the DEFAULT_FLOOR.
     // Collector使用请求头传超时，不向原生body注入额外字段；客户端给后端额外15秒返回余量。
     const collectionTimeoutMs = typeof timeout === "number" ? timeout : undefined;
     const deadlineMs = typeof timeout === "object" ? timeout.deadlineMs
@@ -219,7 +218,7 @@ function isErrorEnvelope(body: unknown): boolean {
  * backend can return its structured error first. If the request body
  * carries a numeric `timeout` (ms — the slow scrape/AI tools set this),
  * use it + MARGIN. Otherwise use a floor that comfortably covers the
- * fast amzscope/category endpoints. Capped so a bad body.timeout can't
+ * fast endpoints that send no timeout. Capped so a bad body.timeout can't
  * make us hang for an absurd duration.
  */
 function deriveTimeoutMs(body: unknown): number {

@@ -7,17 +7,21 @@ One MCP service for synchronous Amazon research, 10-platform ecommerce Search / 
 > - **Underlying APIs**: [Amazon Scraper API](https://www.pangolinfo.com/amazon-scraper-api/) · [Amazon Reviews API](https://www.pangolinfo.com/amazon-review-api/) · [Google AI Overview SERP API](https://www.pangolinfo.com/ai-overview-serp-api/)
 > - **Free Tier & Benchmarks**: [Pricing (60 Free Credits/month, no card required)](https://www.pangolinfo.com/pricing/) · [2026 Live Amazon Scraping API Benchmark](https://www.pangolinfo.com/amazon-scraping-api-benchmark/)
 
-- **Version:** 0.14.4
-- **Tools:** 24 total, including 23 business tools and free local `pangolinfo_capabilities`.
+- **Version:** 0.15.0
+- **Tools:** 19 total, including 18 business tools and free local `pangolinfo_capabilities`.
 - **Hosted endpoint:** `https://mcp.pangolinfo.com/mcp` (Streamable HTTP).
 - **Authentication:** your Pangolinfo API key; existing endpoint and client configuration remain valid.
-- **Scope:** ten ecommerce platforms (including Shopify storefronts, Home Depot, Lowe's, and keyword search), LinkedIn entity collection & search, existing Amazon/category/niche tools and V1/V2 synchronous APIs. Social media, all V3 APIs and asynchronous jobs/callbacks/polling are excluded.
+- **Scope:** ten ecommerce platforms (including Shopify storefronts, Home Depot, Lowe's, and keyword search), LinkedIn entity collection & search, existing Amazon tools and V1/V2 synchronous APIs. Social media, all V3 APIs and asynchronous jobs/callbacks/polling are excluded.
+
+## Upgrade from 0.14.x
+
+`search_categories`, `get_category_children`, `get_category_paths`, `filter_categories` and `filter_niches` are no longer registered; the upstream category/niche analytics data source has been discontinued. Refresh your client's tool cache. To browse a category, pass a Browse Node ID (for example `category_id` from `get_amazon_product`) to `list_category_products`.
 
 ## Upgrade from 0.10.x
 
 Page bodies are now **fenced**: when a tool returns a whole page — either the non-JSON response path or page text that arrives inside the usual JSON envelope — the text is prefixed with a security notice and bracketed by `=====UNTRUSTED_<id>_BEGIN/END=====` markers carrying the id of that response, and the body is cut at 60,000 characters with a note saying where it stopped (each string leaf of 1,000+ characters is treated as page text — cut and fenced — while the envelope's metadata is untouched and stays valid JSON). Structured (billed) results are **never** truncated — above ~200,000 characters they are returned in full with a warning telling the model not to re-request.
 
-Structured results are valid JSON in the first MCP content block. Large results include a second text block with the size notice. `collect_ecommerce_data` accepts a maximum explicit `pageSize` of 20 with `includeNative`, and `get_category_paths` accepts up to 100 IDs per call.
+Structured results are valid JSON in the first MCP content block. Large results include a second text block with the size notice. `collect_ecommerce_data` accepts a maximum explicit `pageSize` of 20 with `includeNative`,.
 
 ## Upgrade from 0.9.x
 
@@ -256,7 +260,7 @@ If you're calling the endpoint directly (not through a standard MCP client):
 
 ---
 
-## Tools (24 total)
+## Tools (19 total)
 
 | Tool | Capability | Points |
 | --- | --- | --- |
@@ -269,11 +273,6 @@ If you're calling the endpoint directly (not through a standard MCP client):
 | `list_new_releases` | New releases | 1/page |
 | `list_seller_products` | Seller listings | 1/page |
 | `list_category_products` | Category listings | 1/page |
-| `search_categories` | Category keyword search | 2/call |
-| `get_category_children` | Category children | 2/call |
-| `filter_categories` | Category analytics | 5/call |
-| `filter_niches` | Niche analytics | 10/call |
-| `get_category_paths` | Category breadcrumb paths | 2/call |
 | `ai_search` | AI Overview / AI Mode | 2 |
 | `keyword_trends` | Keyword trends | 1.5 |
 | `scrape_url` | Generic Amazon pages; includes competing offers | Format/parser-specific; offers 1 |
@@ -319,7 +318,7 @@ US `search_amazon_alexa` queries optionally accept `asin` or a product `url`; bo
 
 For product subtitles/highlights, read `get_amazon_product` JSON at `data.json[0].data.results[0].itemHighlights`. The parser normalizes the dedicated subtitle, the main-title suffix, or an already parsed `Item Highlight(s)` attribute into this string; it is empty when unavailable.
 
-> **Plus a free local call:** `pangolinfo_capabilities` returns the full tool catalog, canonical workflows, and usage tips with no backend round-trip (**0** credits). It is a self-introspection helper, one of the 24 registered tools, alongside 23 business tools.
+> **Plus a free local call:** `pangolinfo_capabilities` returns the full tool catalog, canonical workflows, and usage tips with no backend round-trip (**0** credits). It is a self-introspection helper, one of the 19 registered tools, alongside 18 business tools.
 
 Default marketplace is **Amazon US** (`marketplaceId=ATVPDKIKX0DER`, `zip=90001`). Override per call via tool arguments.
 
@@ -391,7 +390,7 @@ After restarting your AI client, ask it:
 
 > List all available `pangolinfo` MCP tools.
 
-You should see 24 tools (23 business tools plus free introspection). Then try:
+You should see 19 tools (18 business tools plus free introspection). Then try:
 
 > Use `pangolinfo_capabilities` with mode "summary".
 
@@ -425,7 +424,7 @@ src/
 ├── i18n.ts             zh/en translation lookup
 └── tools/
     ├── _types.ts             Tool / ToolContext type definitions
-    ├── index.ts              Tool registry (24 total, including capabilities)
+    ├── index.ts              Tool registry (19 total, including capabilities)
     └── <verb_noun>.ts        One file per tool
 ```
 

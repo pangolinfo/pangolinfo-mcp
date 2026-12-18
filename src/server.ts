@@ -320,7 +320,7 @@ function logCall(f: CallLogFields): void {
 
 /**
  * Render a ZodError into AI-actionable text. For each failing field:
- *   - the dotted path (`followups[2]`, `nicheTitle`)
+ *   - the dotted path (`followups[2]`, `productUrl`)
  *   - Zod's own rule message ("ASIN must be 10 ...", "Invalid enum value ...")
  *   - the field's `.describe()` so the AI sees what a VALID value looks like
  *

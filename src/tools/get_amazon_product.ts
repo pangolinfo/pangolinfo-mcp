@@ -94,7 +94,7 @@ Returns: data.json[0].data.results[0] = { asin, title, itemName, itemHighlights,
 类目字段：category_id 是末级面包屑的 Browse Node ID，category_name 取同一级名称；该级无有效 ID 或页面无面包屑时 ID 为空字符串，不以父类目或 Amazon 内部 categoryId 替代。
 不存在的 ASIN：当前站点明确未找到时返回 9204，message 含请求 ASIN，正常计费；不自动重试。
 标题字段说明：title 保留现有主标题；itemName 为商品名称；itemHighlights 是固定的副标题/亮点字段，优先取页面独立副标题，其次取主标题分隔符后段，最后从已解析的 Item Highlight / Item Highlights 属性回填。无可识别内容时返回空字符串，不按字符数截断。读取亮点请使用 JSON 的 data.json[0].data.results[0].itemHighlights。
-Pair with: ↑ asin 常来自 search_amazon / list_bestsellers / filter_niches；↓ 同一 asin 喂 get_amazon_reviews 取更多评论（默认 PDP 只带 5-10 条 reviews）。
+Pair with: ↑ asin 常来自 search_amazon / list_bestsellers / list_category_products；↓ 同一 asin 喂 get_amazon_reviews 取更多评论（默认 PDP 只带 5-10 条 reviews）。
 Cost: ~1 积点/次, ~5s。`,
     en: `[Amazon single-product detail] Scrape the full PDP for one ASIN.
 Use when: user supplies a specific ASIN ("look at B0XXXXXXXX" / "check this product's price/rating/seller" / "analyse this competitor"); or as a SOP step after candidate ASINs are picked.
@@ -103,7 +103,7 @@ Returns: data.json[0].data.results[0] = { asin, title, itemName, itemHighlights,
 Category fields: category_id is the Browse Node ID of the final breadcrumb; category_name uses that same breadcrumb. The ID is an empty string if the final breadcrumb has no valid ID or breadcrumbs are absent; parent IDs and Amazon internal categoryId codes are not substituted.
 Missing ASIN: confirmed absence on the requested marketplace returns 9204 with the ASIN in message; normal billing applies. Do not auto-retry.
 Title fields: title preserves the existing main title; itemName is the product name; itemHighlights is the stable subtitle/highlights field. Prefers the dedicated subtitle, then the main-title suffix, then an already parsed Item Highlight / Item Highlights attribute. Empty string when no recognized content is available; no character-limit truncation. Read data.json[0].data.results[0].itemHighlights in JSON.
-Pair with: ↑ asin typically comes from search_amazon / list_bestsellers / filter_niches; ↓ feed the same asin into get_amazon_reviews for more reviews (the PDP carries only ~5-10).
+Pair with: ↑ asin typically comes from search_amazon / list_bestsellers / list_category_products; ↓ feed the same asin into get_amazon_reviews for more reviews (the PDP carries only ~5-10).
 Cost: ~1 point/call, ~5s.`,
   }),
   inputSchema,

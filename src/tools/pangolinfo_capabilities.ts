@@ -151,51 +151,6 @@ const TOOL_META: ToolMeta[] = [
     },
   },
   {
-    name: "search_categories",
-    cost: "2pt/~3s",
-    domain: "amazon-niche",
-    oneLiner: {
-      zh: "按关键词搜 Amazon 类目树",
-      en: "Match Amazon category tree by keyword",
-    },
-  },
-  {
-    name: "get_category_children",
-    cost: "2pt/~3s",
-    domain: "amazon-niche",
-    oneLiner: {
-      zh: "类目树下钻列子类目",
-      en: "Drill the category tree by listing children",
-    },
-  },
-  {
-    name: "filter_categories",
-    cost: "5pt/~5s",
-    domain: "amazon-niche",
-    oneLiner: {
-      zh: "按 30+ 商业指标筛/详情类目",
-      en: "Filter or detail categories by 30+ commercial metrics",
-    },
-  },
-  {
-    name: "filter_niches",
-    cost: "10pt/~5s",
-    domain: "amazon-niche",
-    oneLiner: {
-      zh: "按 50+ 指标筛/详情 Amazon Niche",
-      en: "Filter or detail Amazon Niches by 50+ metrics",
-    },
-  },
-  {
-    name: "get_category_paths",
-    cost: "2pt/~2s",
-    domain: "amazon-niche",
-    oneLiner: {
-      zh: "批量解析 categoryId → 面包屑",
-      en: "Batch resolve categoryIds to breadcrumb paths",
-    },
-  },
-  {
     name: "ai_search",
     cost: "2pt/~30s",
     domain: "google",
@@ -245,19 +200,17 @@ const TOOL_META: ToolMeta[] = [
 
 const WORKFLOWS = [
   {
-    title: { zh: "🔍 从关键词到选品（GTM 漏斗）", en: "🔍 Keyword → niche scouting (GTM funnel)" },
+    title: { zh: "🔍 从关键词到选品", en: "🔍 Keyword → product scouting" },
     steps: [
-      "search_categories",
-      "filter_niches",
-      "filter_niches (with nicheId for detail)",
+      "search_amazon",
       "list_category_products",
       "get_amazon_product",
       "get_amazon_reviews",
       "calculate_amazon_profit",
     ],
     note: {
-      zh: "标准 GTM SOP。filter_niches 用 nicheId 当详情接口取深度报告。",
-      en: "Standard GTM SOP. Pass nicheId to filter_niches a second time for the deep report.",
+      zh: "search_amazon 找候选 → 用候选商品的 category_id 调 list_category_products 看类目密度 → 详情、评论、利润逐步收敛。",
+      en: "search_amazon for candidates → feed a candidate's category_id into list_category_products for category density → narrow down with details, reviews and profit.",
     },
   },
   {
@@ -335,8 +288,8 @@ const TIPS = [
     en: "Amazon scraping tools always return structured JSON and are billed at the corresponding JSON rate.",
   },
   {
-    zh: "类目路径：用户给关键词 → search_categories；用户给 ID → 直接喂下游或用 get_category_paths 换面包屑；想下钻 → get_category_children。",
-    en: "Category routing: user gives keyword → search_categories; user gives ID → feed downstream directly or use get_category_paths for breadcrumbs; want to drill → get_category_children.",
+    zh: "类目路径：用户给 Browse Node ID → 直接喂 list_category_products；只有关键词 → 先 search_amazon，再取结果商品 get_amazon_product 返回的 category_id。",
+    en: "Category routing: user gives a Browse Node ID → feed list_category_products directly; keyword only → search_amazon first, then take category_id from get_amazon_product on a result.",
   },
 ];
 

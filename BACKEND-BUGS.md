@@ -1,6 +1,8 @@
 # Pangolinfo Backend — MCP 集成期发现的接口问题清单
 
 > 来源: 2026-05-22 ~ 23 三轮独立子 agent 端到端测试 GTM SKILL 跑通 MCP server 时暴露的真实问题. MCP 协议层已修, 这里列的是 **scrapeapi.pangolinfo.com 后端** 层需要跟进的事项. 优先级从高到低.
+>
+> 2026-12-19: 0.15.0 已移除 `search_categories` / `get_category_children` / `get_category_paths` / `filter_categories` / `filter_niches`（amzscope 上游合作终止）。下文涉及这些工具的条目（B1、B2 及 B4 中对应项）仅作历史记录，不再跟进。
 
 ## 验证环境
 
