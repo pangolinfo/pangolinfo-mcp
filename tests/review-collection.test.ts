@@ -80,9 +80,23 @@ test("Product supports ten platforms including Shopify, Home Depot and Lowe's an
   await collectEcommerceData.execute(shopifyOkendo, ctx);
   assert.equal(calls.at(-1)[0], "/api/v1/ecommerce/shopify/reviews");
   assert.equal(calls.at(-1)[1].nextPageKey, "/stores/uuid/reviews?cursor=2");
-  for (const extra of [{page:1},{allowStale:true},{nextPageKey:"k"},{platform:"walmart",pricingStoreId:"3991"}])
+  for (const extra of [{page:1},{sort:"lowest"},{allowStale:true},{nextPageKey:"k"},{platform:"walmart",pricingStoreId:"3991"}])
     assert.equal(collectEcommerceData.inputSchema.safeParse({platform:"target",operation:"product-detail",country:"US",productId:"123",...extra}).success,false);
   assert.equal(collectEcommerceData.inputSchema.safeParse({platform:"target",operation:"product-detail",country:"US",productId:"123",pricingStoreId:"3991"}).success,false);
+});
+
+test("Lowe's reviews support all 6 sort values and reject sort on other platforms or product-detail", async () => {
+  const calls: any[] = [];
+  const ctx: any = {client:{post:async (...args:any[])=>{ calls.push(args); return {code:0,pointCost:0.8}; }},logger:{info(){}}};
+  for (const sort of ["newest", "oldest", "highest", "lowest", "helpful", "relevance"] as const) {
+    const parsed = collectEcommerceData.inputSchema.parse({platform:"lowes",operation:"reviews",productId:"5014148635",sort});
+    await collectEcommerceData.execute(parsed, ctx);
+    assert.equal(calls.at(-1)[0], "/api/v1/ecommerce/lowes/reviews");
+    assert.equal(calls.at(-1)[1].sort, sort);
+  }
+  assert.equal(collectEcommerceData.inputSchema.safeParse({platform:"lowes",operation:"product-detail",productId:"5014148635",sort:"lowest"}).success,false);
+  assert.equal(collectEcommerceData.inputSchema.safeParse({platform:"homedepot",operation:"reviews",productId:"325480442",sort:"lowest"}).success,false);
+  assert.equal(collectEcommerceData.inputSchema.safeParse({platform:"lowes",operation:"reviews",productId:"5014148635",sort:"popular" as any}).success,false);
 });
 
 test("Cafe client accepts 140-second responses and aborts at 245 seconds", async (t) => {

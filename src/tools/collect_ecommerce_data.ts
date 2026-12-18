@@ -26,6 +26,7 @@ const inputSchema = z.object({
   productUrl: z.string().url().max(2048).optional().describe(t({zh:"完整商品链接，与productId至少填写一项。Shopify任意品牌独立站请传商品页URL，自动识别评论插件。",en:"Full product URL; supply this or productId. For any Shopify storefront, pass the product page URL to auto-detect its review plugin."})),
   page: z.number().int().min(1).max(300001).optional().describe(t({zh:"仅Reviews分页；TikTok Shop固定首批，无需传入。",en:"Reviews page only; omit for TikTok Shop's fixed first batch."})),
   pageSize: z.number().int().min(1).max(100).optional().describe(t({zh:"仅支持可变每页数量的平台Reviews；每页上限：Walmart 美国站固定10、加拿大站100，Sam's Club 固定10，TikTok Shop 固定5，Best Buy 美国站20/加拿大站100，Target 50，Naver Shopping 30，Costco、Home Depot 与 Lowe's 100，Shopify按插件上限（Judge.me 30 / Okendo 50 / Yotpo与Bazaarvoice 100）；省略按站点默认。",en:"Reviews page size where supported. Limits: Walmart US fixed 10 / CA 100, Sam's Club fixed 10, TikTok Shop fixed 5, Best Buy US 20 / CA 100, Target 50, Naver Shopping 30, Costco, Home Depot & Lowe's 100, Shopify per-plugin limit (Judge.me 30 / Okendo 50 / Yotpo & Bazaarvoice 100); omit to use the storefront default."})),
+  sort: z.enum(["newest", "oldest", "highest", "lowest", "helpful", "relevance"]).optional().describe(t({zh:"仅Lowe's Reviews排序：newest（默认，最新优先）、oldest（最早优先）、highest（评分从高到低）、lowest（评分从低到高）、helpful（点赞最多优先）、relevance（综合相关度）。其他平台不支持传入。",en:"Lowe's Reviews sort order only: newest (default, most recent), oldest, highest (rating high to low), lowest (rating low to high), helpful (most helpful votes), or relevance. Not supported on other platforms."})),
   nextPageKey: z.string().min(1).max(16384).optional().describe(t({zh:"仅Shopify Okendo插件Reviews翻页（page > 1）：原样透传上一页返回的pagination.nextPageKey。",en:"Shopify Okendo Reviews pagination only (page > 1): pass pagination.nextPageKey from the previous page verbatim."})),
   includeNative: z.boolean().optional().describe(t({zh:"是否附带上游原生数据；默认false。原生块会使响应体积约为3倍，开启时pageSize不得超过20。",en:"Include native upstream data; defaults to false. Native blocks make responses roughly 3x larger, so pageSize must not exceed 20 when this is on."})),
   refresh: z.boolean().optional().describe(t({zh:"请求刷新现有缓存。",en:"Request a refresh of cached data."})),
@@ -42,9 +43,11 @@ const inputSchema = z.object({
   if (input.platform !== "naver") for (const field of ["originProductId", "merchantId", "storeSlug"] as const)
     if (input[field] !== undefined) ctx.addIssue({code:z.ZodIssueCode.custom,message:`${field} is only supported for Naver Shopping`,path:[field]});
   if (input.operation === "product-detail") {
-    for (const field of ["page", "pageSize", "allowStale", "nextPageKey"] as const)
+    for (const field of ["page", "pageSize", "sort", "allowStale", "nextPageKey"] as const)
       if (input[field] !== undefined) ctx.addIssue({code:z.ZodIssueCode.custom,message:`${field} is not supported for Product`,path:[field]});
   }
+  if (input.sort !== undefined && input.platform !== "lowes")
+    ctx.addIssue({code:z.ZodIssueCode.custom,message:"sort is only supported for Lowe's reviews",path:["sort"]});
   if (input.nextPageKey !== undefined && input.platform !== "shopify")
     ctx.addIssue({code:z.ZodIssueCode.custom,message:"nextPageKey is only supported for Shopify Okendo pagination",path:["nextPageKey"]});
   if (!input.productId && !input.productUrl) ctx.addIssue({code:z.ZodIssueCode.custom,message:"productId or productUrl is required",path:["productId"]});

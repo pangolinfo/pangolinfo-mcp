@@ -6,7 +6,7 @@
  *
  * Verified 2026-05-19 against scrapeapi prod with an Amazon ASIN:
  *   - Synchronous response (no callback needed)
- *   - data.json[0].data.totalReviews — total review count (string)
+ *   - data.json[0].data.totalReviews — page-wide matching review count, including international reviews (string)
  *   - data.json[0].data.results[] — each review with
  *     { reviewId, date, country, star, author, authorId, authorLink,
  *       title, content, imgs, videos, purchased, vineVoice, helpful,
@@ -157,7 +157,7 @@ export const getAmazonReviews: Tool<typeof inputSchema> = {
     zh: `[Amazon 评论批量抓取] 翻页拉某 ASIN 的真实买家评论。支持按关键词、星级和媒体类型筛选，以及按时间或帮助票数排序。
 Use when: 用户说"看一下 X 的差评""挖痛点""分析竞品评论""做 VOC""为 Listing 找用户原声"；或新品立项前差评扫描；或 listing 优化要找改进点。
 Don't use: 只看 PDP 自带的几条评论摘要（用 get_amazon_product，里面已含 5-10 条 reviews 和 aiReviewsSummary，对快速判断已经够）；按关键词搜索商品（用 search_amazon）。
-Returns: data.json[0].data = { totalReviews（商品评论总数，无信息时为空串）, results[{ asin, reviewId, date, country, star, title, content, author, authorId, authorLink, imgs[], videos, purchased, vineVoice, helpful, attributes }] } — 1 页约 10 条评论。
+Returns: data.json[0].data = { totalReviews（当前筛选在页面上显示的匹配总数，含页面展示的海外评论，无信息时为空串）, results[{ asin, reviewId, date, country, star, title, content, author, authorId, authorLink, imgs[], videos, purchased, vineVoice, helpful, attributes }] } — 1 页约 10 条评论。
 Locale: date/country 分别提取并保留页面语言原文，例如 date="2026年7月16日"、country="日本"；无法识别时为空串。country 是评论实际国家，可能与请求站点不同，不要用 site 覆盖或将 date 当作统一 ISO 格式。
 Redirects: 已确认重定向返回 9206，message 含目标 ASIN；MCP 映射 ASIN_REDIRECTED、retriable=no 并保留 pointCost。原请求正常计费，不自动重试或请求目标。空评论可能补查商品页，增加耗时但不另收费。
 ASIN: 优先返回评论自身的变体 ASIN；缺失时使用页面商品 ASIN（不保证是购买变体）；两者均无法识别时返回空串。
@@ -167,7 +167,7 @@ Tips: filterByStar 取值 = all_stars / five_star ... one_star / positive / crit
     en: `[Amazon review batch scrape] Fetch pages of buyer reviews for an ASIN. Filter by keyword, star rating, or media type and sort by recency or helpful votes.
 Use when: user says "look at X's negative reviews" / "mine pain points" / "analyse competitor reviews" / "do VOC" / "find user complaints for Listing copy"; or pre-launch critical-review scan; or finding improvement points for listing optimization.
 Don't use: when the few reviews already in the PDP would suffice (get_amazon_product carries 5-10 reviews + aiReviewsSummary — enough for a quick read); for product keyword search (use search_amazon).
-Returns: data.json[0].data = { totalReviews (total review count; empty when unavailable), results[{ asin, reviewId, date, country, star, title, content, author, authorId, authorLink, imgs[], videos, purchased, vineVoice, helpful, attributes }] } — ~10 reviews per page.
+Returns: data.json[0].data = { totalReviews (page-wide count matching the current filters, including international reviews shown on the page, empty when unavailable), results[{ asin, reviewId, date, country, star, title, content, author, authorId, authorLink, imgs[], videos, purchased, vineVoice, helpful, attributes }] } — ~10 reviews per page.
 Locale: date/country are extracted separately in the page language, e.g. date="2026年7月16日", country="日本"; empty strings when unrecognized. Country is the review's actual region and may differ from site. Do not replace it with site or assume date uses ISO format.
 Redirects: Confirmed redirects return 9206 with the destination ASIN in message; MCP maps ASIN_REDIRECTED with retriable=no and preserves pointCost. The original request is billed normally; do not automatically retry or fetch the destination. Empty reviews may trigger product-page verification, adding latency without a separate charge.
 ASIN: Uses the review variant ASIN when available; otherwise falls back to the page product ASIN (not necessarily the purchased variant). Empty if neither can be identified.

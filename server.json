@@ -3,7 +3,7 @@
   "name": "io.github.pangolinfo/pangolinfo-mcp",
   "title": "Pangolinfo E-Commerce & Amazon Data MCP",
   "description": "Live Amazon, 10-platform ecommerce Search/Product/Reviews, LinkedIn Data API, Google AI Overview SERP, trends and profit tools.",
-  "version": "0.14.3",
+  "version": "0.14.4",
   "websiteUrl": "https://www.pangolinfo.com/amazon-data-mcp/",
   "repository": {
     "url": "https://github.com/pangolinfo/pangolinfo-mcp",
