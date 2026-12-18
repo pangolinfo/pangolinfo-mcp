@@ -47,7 +47,7 @@ const TOOL_META: ToolMeta[] = [
   },
   {
     name: "collect_ecommerce_data",
-    cost: "0.8pt/product or unique review",
+    cost: "0.8pt/product or max(1, reviews)*0.8pt",
     domain: "ecommerce",
     oneLiner: { zh: "10个电商平台（含任意品牌Shopify、Home Depot与Lowe's）的商品详情、评分汇总和买家评论", en: "Product details, aggregate ratings and buyer reviews across 10 ecommerce platforms including Shopify, Home Depot and Lowe's" },
   },
@@ -327,8 +327,8 @@ const WORKFLOWS = [
 
 const TIPS = [
   {
-    zh: "利润计算每次5积点；Amazon评论每页5积点，先取一页再扩大范围。电商搜索每次1积点，电商Product每商品0.8积点、Reviews每条唯一评论0.8积点；LinkedIn详情0.8积点/次，LinkedIn检索按 max(1, count)*0.8 积点计费。",
-    en: "Profit calculations cost 5 points; Amazon reviews cost 5 points/page. Start with one review page before scaling. Ecommerce search costs 1 point/call, Product costs 0.8 points/product, and Reviews cost 0.8 points/unique review; LinkedIn detail costs 0.8 points/call and LinkedIn search costs max(1, count) * 0.8 points/call.",
+    zh: "利润计算每次5积点；Amazon评论每页5积点，先取一页再扩大范围。电商搜索每次1积点，电商Product每商品0.8积点、Reviews按 max(1, 唯一评论数)*0.8 积点计费（空评论至少0.8积点）；LinkedIn详情0.8积点/次，LinkedIn检索按 max(1, count)*0.8 积点计费。",
+    en: "Profit calculations cost 5 points; Amazon reviews cost 5 points/page. Start with one review page before scaling. Ecommerce search costs 1 point/call, Product costs 0.8 points/product, and Reviews cost max(1, unique_reviews) * 0.8 points (min 0.8 points even on empty results); LinkedIn detail costs 0.8 points/call and LinkedIn search costs max(1, count) * 0.8 points/call.",
   },
   {
     zh: "Amazon 采集工具统一返回结构化 JSON，按对应接口的 JSON 费率计费。",
