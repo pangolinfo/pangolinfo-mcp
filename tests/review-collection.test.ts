@@ -23,7 +23,7 @@ test("all 20 public ecommerce routes and the archived Cafe tool forward the Java
     }
   }
   await searchNaverCafe.execute(searchNaverCafe.inputSchema.parse({keyword:"로보락",commentPage:20,commentPages:1}),ctx);
-  assert.equal(calls.length,21);
+  assert.equal(calls.length, ECOMMERCE_PLATFORMS.length * 2 + 1);
   assert.equal(calls.at(-1)!.body.country,"KR");
   assert.equal(calls.at(-1)!.body.commentPage,20);
   for(const call of calls) {
@@ -197,6 +197,11 @@ test("search_ecommerce forwards all 10 platforms with exact payloads, defaults, 
       expectedPath: "/api/v1/ecommerce/lowes/search",
       expectedBody: { keyword: "cordless drill", country: "US", page: 2, limit: 24 },
     },
+    {
+      input: { platform: "etsy", keyword: "ceramic mug", page: 2, limit: 20 },
+      expectedPath: "/api/v1/ecommerce/etsy/search",
+      expectedBody: { keyword: "ceramic mug", country: "US", page: 2, limit: 20 },
+    },
   ];
 
   for (const tc of cases) {
@@ -235,6 +240,7 @@ test("search_ecommerce validates country, domain, pagination, keyword, limit, an
     { platform: "target", keyword: "k", page: 20 },
     { platform: "homedepot", keyword: "drill", country: "US", page: 20 },
     { platform: "lowes", keyword: "drill", country: "US", page: 20 },
+    { platform: "etsy", keyword: "mug", country: "US", page: 20 },
   ]) {
     assert.equal(searchEcommerce.inputSchema.safeParse(ok).success, true, JSON.stringify(ok));
   }
@@ -277,6 +283,7 @@ test("search_ecommerce validates country, domain, pagination, keyword, limit, an
     { platform: "naver", keyword: "k", country: "US" },
     { platform: "homedepot", keyword: "k", country: "CA" },
     { platform: "lowes", keyword: "k", country: "CA" },
+    { platform: "etsy", keyword: "k", country: "CA" },
     // Pagination restrictions
     { platform: "walmart", keyword: "k", country: "CA", page: 2 },
     { platform: "walmart", keyword: "k", country: "US", page: 0 },

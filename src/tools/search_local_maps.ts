@@ -1,9 +1,8 @@
 /**
  * Pangolinfo MCP - tool: search_local_maps
  *
- * Per CONTRACT.md §2 / §8 and CONTRACT-tools.md §8 — search Google
- * Maps for local businesses via
- * POST /api/v3/extract/search/maps/local on scrape_base.
+ * Per CONTRACT.md §2 / §8 and V3.2 SERP contract — search Google
+ * Maps for local businesses via POST /api/v3/serp/maps on scrape_base.
  *
  * Backend wants `ll` as a packed "lat,lng,zoomz" string (regex
  * enforced). We expose clean lat/lng/zoom fields to the AI and
@@ -22,7 +21,7 @@ const inputSchema = z.object({
     .describe(
       t({
         zh: "本地搜索关键词。Examples: 'coffee shop' / 'wholesale electronics' / '电子产品批发' / 'pet store'。",
-        en: "Local search query. Examples: 'coffee shop' / 'wholesale electronics' / '电子产品批发' / 'pet store'.",
+        en: "Local search query. Examples: 'coffee shop' / 'wholesale electronics' / 'pet store'.",
       }),
     ),
   latitude: z
@@ -103,11 +102,11 @@ Tips: zoom 13 (city, default) gives you a whole neighborhood; zoom 17+ narrows t
     ctx.logger.info(
       `search_local_maps: q="${input.query}" ll=${input.latitude},${input.longitude},${input.zoom}z`,
     );
-    return ctx.client.post("/api/v3/extract/search/maps/local", {
-      q: input.query,
+    return ctx.client.post("/api/v3/serp/maps", {
+      query: input.query,
       ll: `${input.latitude},${input.longitude},${input.zoom}z`,
       hl: input.language,
-      num: input.limit,
+      limit: input.limit,
     });
   },
 };

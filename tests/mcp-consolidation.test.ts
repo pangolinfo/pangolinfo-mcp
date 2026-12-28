@@ -177,7 +177,7 @@ test("response-size multipliers are capped at the schema boundary", () => {
 test("discovery matches the registered synchronous catalog and all workflow tools exist", async () => {
   const capabilities: any = await pangolinfoCapabilities.execute({ detail: "full" }, {} as any);
   const names = tools.map(tool => tool.name);
-  assert.equal(names.length, 19);
+  assert.equal(names.length, 24);
   assert.equal(new Set(names).size, names.length);
   assert.equal(capabilities.wireTotalCount, names.length);
   assert.equal(capabilities.businessToolCount, names.length - 1);
@@ -185,7 +185,10 @@ test("discovery matches the registered synchronous catalog and all workflow tool
   assert.deepEqual(capabilities.fullDescriptions.map((tool: any) => tool.name).sort(), [...names].sort());
   assert.doesNotMatch(JSON.stringify(capabilities), /serper|bright\s*data/i);
   for (const workflow of capabilities.workflows) for (const step of workflow.steps) assert.ok(names.includes(step.split(/[ (]/)[0]), step);
-  for (const excluded of ["collect_social_data", "search_naver_cafe", "search_local_maps", "wipo_search", "pacer_search", "get_extraction_result",
+  for (const included of ["account_quota_status", "commerce_match_product", "search_local_maps", "wipo_search", "pacer_search"]) {
+    assert.equal(names.includes(included), true, `${included} must be registered in 0.16.0`);
+  }
+  for (const excluded of ["collect_social_data", "search_naver_cafe", "get_extraction_result",
     "search_categories", "get_category_children", "get_category_paths", "filter_categories", "filter_niches"]) {
     assert.equal(names.includes(excluded), false);
     assert.equal(JSON.stringify(capabilities).includes(excluded), false);
@@ -201,9 +204,9 @@ test("built stdio tools/list and capabilities agree in both languages without ba
     try {
       await client.connect(transport);
       const listed = await client.listTools();
-      assert.equal(listed.tools.length, 19);
+      assert.equal(listed.tools.length, 24);
       const catalog = JSON.stringify(listed);
-      assert.doesNotMatch(catalog, /collect_social_data|search_naver_cafe|search_local_maps|wipo_search|callbackUrl|\/api\/v3\/|serper|bright\s*data/i);
+      assert.doesNotMatch(catalog, /collect_social_data|search_naver_cafe|callbackUrl|serper|bright\s*data/i);
       assert.doesNotMatch(catalog, /search_categories|get_category_children|get_category_paths|filter_categories|filter_niches|amzscope/i);
       const profit = listed.tools.find(tool => tool.name === "calculate_amazon_profit")!;
       assert.deepEqual(profit.inputSchema.required, ["asin", "country"]);
@@ -212,7 +215,7 @@ test("built stdio tools/list and capabilities agree in both languages without ba
       const summary = JSON.parse(result.content[0].text);
       assert.equal(summary.wireTotalCount, listed.tools.length);
       assert.equal(summary.locale, locale);
-      const removed: any = await client.callTool({ name: "wipo_search", arguments: {} });
+      const removed: any = await client.callTool({ name: "filter_niches", arguments: {} });
       assert.equal(removed.isError, true);
     } finally { await client.close(); }
   }

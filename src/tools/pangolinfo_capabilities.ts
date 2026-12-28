@@ -40,6 +40,15 @@ interface ToolMeta {
 
 const TOOL_META: ToolMeta[] = [
   {
+    name: "account_quota_status",
+    cost: "0pt (free)",
+    domain: "account",
+    oneLiner: {
+      zh: "0 积点实时查询账户剩余积点、套餐 QPS、子密钥限速及可选全站平台能力矩阵",
+      en: "Zero-credit live lookup of remaining credits, plan/account QPS, sub-key stats, and optional platform catalog",
+    },
+  },
+  {
     name: "calculate_amazon_profit",
     cost: "5pt/call",
     domain: "amazon",
@@ -47,17 +56,26 @@ const TOOL_META: ToolMeta[] = [
   },
   {
     name: "collect_ecommerce_data",
-    cost: "0.8pt/product or max(1, reviews)*0.8pt",
+    cost: "0.8pt/product (2pt HD/Lowe's) or max(1, reviews)*0.8pt",
     domain: "ecommerce",
-    oneLiner: { zh: "10个电商平台（含任意品牌Shopify、Home Depot与Lowe's）的商品详情、评分汇总和买家评论", en: "Product details, aggregate ratings and buyer reviews across 10 ecommerce platforms including Shopify, Home Depot and Lowe's" },
+    oneLiner: { zh: "11个电商平台（含任意品牌Shopify、Home Depot、Lowe's与Etsy）的商品详情、评分汇总和买家评论", en: "Product details, aggregate ratings and buyer reviews across 11 ecommerce platforms including Shopify, Home Depot, Lowe's and Etsy" },
   },
   {
     name: "search_ecommerce",
     cost: "1pt/call",
     domain: "ecommerce",
     oneLiner: {
-      zh: "10个电商平台（含Shopify品牌独立站、Home Depot与Lowe's）关键词商品搜索",
-      en: "Keyword product search across 10 ecommerce platforms including Shopify storefronts, Home Depot and Lowe's",
+      zh: "11个电商平台（含Shopify品牌独立站、Home Depot、Lowe's与Etsy）关键词商品搜索",
+      en: "Keyword product search across 11 ecommerce platforms including Shopify storefronts, Home Depot, Lowe's and Etsy",
+    },
+  },
+  {
+    name: "commerce_match_product",
+    cost: "~1pt/target platform",
+    domain: "ecommerce",
+    oneLiner: {
+      zh: "V3.2 无 URL 跨平台同款比价寻源（UPC/型号对齐、三层去噪与 1P/3P 识别）",
+      en: "V3.2 no-URL cross-platform product match (UPC/model alignment, 3-layer denoising, 1P/3P attribution)",
     },
   },
   {
@@ -169,6 +187,33 @@ const TOOL_META: ToolMeta[] = [
     },
   },
   {
+    name: "search_local_maps",
+    cost: "1.5pt/~5s",
+    domain: "google",
+    oneLiner: {
+      zh: "Google Maps 本地商家 POI、评分与地址搜索",
+      en: "Google Maps local business POI, ratings and address search",
+    },
+  },
+  {
+    name: "wipo_search",
+    cost: "2pt/call (+12pt if litigation matched)",
+    domain: "compliance",
+    oneLiner: {
+      zh: "WIPO 全球外观设计专利检索（支持联动美国 PACER TRO 诉讼风控）",
+      en: "WIPO global design patent search with optional US PACER TRO litigation chaining",
+    },
+  },
+  {
+    name: "pacer_search",
+    cost: "12pt/call",
+    domain: "compliance",
+    oneLiner: {
+      zh: "US PACER 美国联邦法院专利与 TRO 诉讼案件及时间线直查",
+      en: "Standalone US PACER federal patent and TRO litigation case & docket search",
+    },
+  },
+  {
     name: "scrape_url",
     cost: "1pt/~5s",
     domain: "amazon",
@@ -254,15 +299,28 @@ const WORKFLOWS = [
     },
   },
   {
-    title: { zh: "🛒 跨平台电商搜品与评论分析", en: "🛒 Multi-platform ecommerce search → product & reviews" },
+    title: { zh: "🛒 跨平台电商搜品、同款比价与评论分析", en: "🛒 Multi-platform ecommerce search, cross-retail match & reviews" },
     steps: [
+      "commerce_match_product",
       "search_ecommerce",
       "collect_ecommerce_data (operation='product-detail')",
       "collect_ecommerce_data (operation='reviews')",
     ],
     note: {
-      zh: "先用 search_ecommerce 按关键词定位目标商品 ID/URL（固定1积点/次），再用 collect_ecommerce_data 拉详情评分与买家评论。",
-      en: "Find matching product IDs/URLs with search_ecommerce (fixed 1 pt/call), then fetch product details, aggregate ratings and buyer reviews via collect_ecommerce_data.",
+      zh: "已知品牌/UPC/型号时直接用 commerce_match_product 并发寻源比价；或用 search_ecommerce 按关键词定位目标商品，再用 collect_ecommerce_data 拉详情评分与买家评论。",
+      en: "Match identical products by brand/UPC/model with commerce_match_product, or discover listings via search_ecommerce before fetching details and reviews via collect_ecommerce_data.",
+    },
+  },
+  {
+    title: { zh: "⚖️ 外观专利与美国 TRO 诉讼风控", en: "⚖️ Design patent & US TRO litigation screening" },
+    steps: [
+      "account_quota_status",
+      "wipo_search (enableLitigation=true)",
+      "pacer_search",
+    ],
+    note: {
+      zh: "先用 0 积点 account_quota_status 确认余额与 QPS → wipo_search 查全球外观专利（可选联动美国诉讼）→ 已知专利号/公司名/案号时用 pacer_search 直查联邦诉讼时间线。",
+      en: "Check balance & QPS for free via account_quota_status → screen design patents with wipo_search (optionally chaining US litigation) → drill into federal dockets with pacer_search.",
     },
   },
   {
@@ -298,13 +356,13 @@ export const pangolinfoCapabilities: Tool<typeof inputSchema> = {
   description: t({
     zh: `[Pangolinfo MCP 自省] 一次性获取本服务的全部能力清单、典型协同链路、使用提示——无后端调用，免费。
 Use when: AI 客户端第一次连上 pangolinfo-mcp，需要快速了解"有哪些工具""怎么搭配用""哪些场景该用哪条链路"；用户问"你能做什么""有哪些能力"；做 SOP 规划前的能力盘点。
-Don't use: 想知道某个具体工具的完整 description（用 tools/list，本工具的 'summary' 模式只给一句话定位）；想查账号余额或剩余积点（CONTRACT §9 禁止 MCP 暴露账号接口）。
+Don't use: 想知道某个具体工具的完整 description（用 tools/list，本工具的 'summary' 模式只给一句话定位）；想查实时账号余额、剩余积点或 QPS 上限（请调 0 积点的 account_quota_status）。
 Returns: { version, locale, liveTools[{name, domain, oneLiner, cost}], workflows[{title, steps[], note}], tips[] }。
 Pair with: ↓ AI 看完决定调哪个具体 tool；不消耗下游。
 Cost: 0 积点（本地数据，不走后端）。`,
     en: `[Pangolinfo MCP self-introspection] One call to get the full capability catalog, canonical workflows, and usage tips — no backend call, free.
 Use when: an AI client first connects to pangolinfo-mcp and needs to quickly grasp "what tools exist" / "how do they chain" / "which workflow for which scene"; user asks "what can you do" / "what capabilities are there"; capability audit before SOP planning.
-Don't use: for the full description of one specific tool (use tools/list — the 'summary' mode here gives one-liners only); for account balance or remaining credits (CONTRACT §9 forbids exposing account endpoints via MCP).
+Don't use: for the full description of one specific tool (use tools/list — the 'summary' mode here gives one-liners only); for live account balance, remaining credits, or QPS limits (call zero-credit account_quota_status instead).
 Returns: { version, locale, liveTools[{name, domain, oneLiner, cost}], workflows[{title, steps[], note}], tips[] }.
 Pair with: ↓ AI decides which concrete tool to call next; does not consume downstream tools.
 Cost: 0 points (local data, no backend round-trip).`,

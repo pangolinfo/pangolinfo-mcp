@@ -1,7 +1,7 @@
 {
   "name": "pangolinfo-mcp",
-  "version": "0.15.0",
-  "description": "Pangolinfo MCP: 18 synchronous data tools plus local introspection for Amazon, 10-platform ecommerce Search/Product/Reviews, LinkedIn Data API, AI search, trends and profit calculations.",
+  "version": "0.16.0",
+  "description": "Pangolinfo MCP: 22 synchronous data tools plus 2 zero-credit introspection tools for Amazon, 11-platform ecommerce Search/Product/Reviews & cross-platform Match, LinkedIn Data API, Google AI/Trends/Maps, and WIPO/PACER IP compliance.",
   "type": "module",
   "license": "MIT",
   "author": "Pangolinfo <support@pangolinfo.com>",

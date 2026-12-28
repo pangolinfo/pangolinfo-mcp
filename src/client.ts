@@ -21,9 +21,10 @@ export interface PangolinfoClientOptions {
   clientSource?: "mcp" | "skill";
 }
 
-/** An explicit local wait budget; does not imply a backend deadline or cancellation. */
+/** An explicit local wait budget and optional request headers; does not imply a backend deadline or cancellation. */
 export interface RequestOptions {
-  deadlineMs: number;
+  deadlineMs?: number;
+  idempotencyKey?: string;
 }
 
 export class PangolinfoClient {
@@ -86,7 +87,9 @@ export class PangolinfoClient {
     // error before we pull the plug. Tools without a body.timeout get the DEFAULT_FLOOR.
     // Collector使用请求头传超时，不向原生body注入额外字段；客户端给后端额外15秒返回余量。
     const collectionTimeoutMs = typeof timeout === "number" ? timeout : undefined;
-    const deadlineMs = typeof timeout === "object" ? timeout.deadlineMs
+    const idempotencyKey = typeof timeout === "object" ? timeout.idempotencyKey : undefined;
+    const deadlineMs = typeof timeout === "object" && timeout.deadlineMs !== undefined
+      ? timeout.deadlineMs
       : collectionTimeoutMs === undefined ? deriveTimeoutMs(body) : collectionTimeoutMs + 15_000;
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), deadlineMs);
@@ -95,7 +98,11 @@ export class PangolinfoClient {
     try {
       res = await this.fetchImpl(url, {
         method,
-        headers: { ...this.headers(), ...(collectionTimeoutMs === undefined ? {} : { "X-Timeout-Ms": String(collectionTimeoutMs) }) },
+        headers: {
+          ...this.headers(),
+          ...(collectionTimeoutMs === undefined ? {} : { "X-Timeout-Ms": String(collectionTimeoutMs) }),
+          ...(idempotencyKey ? { "Idempotency-Key": idempotencyKey } : {}),
+        },
         body: body === undefined ? undefined : JSON.stringify(body),
         signal: controller.signal,
       });
@@ -132,8 +139,44 @@ export class PangolinfoClient {
     }
 
     if (!res.ok) {
-      const code = codeFromHttpStatus(res.status);
       const text = await safeReadText(res);
+      let parsedErr: {
+        code?: number;
+        message?: string;
+        pointCost?: number;
+        request_id?: string;
+        error?: { code?: string; message?: string; retryable?: boolean };
+      } | null = null;
+      if (text) {
+        try {
+          const obj = JSON.parse(text);
+          if (obj && typeof obj === "object" && (typeof obj.code === "number" || obj.error)) {
+            parsedErr = obj;
+          }
+        } catch {
+          // Non-JSON gateway/proxy error body — fall through to raw status mapping.
+        }
+      }
+      if (parsedErr) {
+        const errCodeName = parsedErr.error?.code;
+        const mapped =
+          errCodeName === "PRODUCT_NOT_FOUND"
+            ? "PRODUCT_NOT_FOUND"
+            : typeof parsedErr.code === "number" && parsedErr.code !== 0 && parsedErr.code !== 9400
+              ? codeFromBizCode(parsedErr.code)
+              : codeFromHttpStatus(res.status);
+        const message = parsedErr.error?.message || parsedErr.message || res.statusText || `HTTP ${res.status}`;
+        throw new PangolinfoError(mapped, res.status, message, {
+          httpStatus: res.status,
+          bizCode: parsedErr.code,
+          errorCode: errCodeName,
+          pointCost: parsedErr.pointCost,
+          requestId: parsedErr.request_id,
+          method,
+          path,
+        });
+      }
+      const code = codeFromHttpStatus(res.status);
       // Human-first message; raw HTTP status / path / body kept in details
       // for logs, not dumped into the first line the AI reads.
       // When the body itself becomes the message, whatever wrote that body

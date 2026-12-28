@@ -1,17 +1,21 @@
 # Pangolinfo MCP
 
-One MCP service for synchronous Amazon research, 10-platform ecommerce Search / Product / Reviews, LinkedIn data collection & search, AI search, keyword trends and profit calculations.
+One MCP service for synchronous Amazon research, 11-platform ecommerce Search / Product / Reviews & Cross-Platform Product Match, LinkedIn data collection & search, AI search, keyword trends, Google Maps POI, WIPO design patents, US PACER federal litigation, and profit calculations.
 
 > **Official Product Pages & Pricing**
 > - **MCP Landing Page**: [Pangolinfo Amazon Data MCP](https://www.pangolinfo.com/amazon-data-mcp/)
 > - **Underlying APIs**: [Amazon Scraper API](https://www.pangolinfo.com/amazon-scraper-api/) · [Amazon Reviews API](https://www.pangolinfo.com/amazon-review-api/) · [Google AI Overview SERP API](https://www.pangolinfo.com/ai-overview-serp-api/)
 > - **Free Tier & Benchmarks**: [Pricing (60 Free Credits/month, no card required)](https://www.pangolinfo.com/pricing/) · [2026 Live Amazon Scraping API Benchmark](https://www.pangolinfo.com/amazon-scraping-api-benchmark/)
 
-- **Version:** 0.15.0
-- **Tools:** 19 total, including 18 business tools and free local `pangolinfo_capabilities`.
+- **Version:** 0.16.0
+- **Tools:** 24 total, including 22 synchronous business data tools and 2 zero-credit introspection tools (`pangolinfo_capabilities` local + `account_quota_status` live).
 - **Hosted endpoint:** `https://mcp.pangolinfo.com/mcp` (Streamable HTTP).
-- **Authentication:** your Pangolinfo API key; existing endpoint and client configuration remain valid.
-- **Scope:** ten ecommerce platforms (including Shopify storefronts, Home Depot, Lowe's, and keyword search), LinkedIn entity collection & search, existing Amazon tools and V1/V2 synchronous APIs. Social media, all V3 APIs and asynchronous jobs/callbacks/polling are excluded.
+- **Authentication:** your Pangolinfo API key (master key or named V9 sub-key); existing endpoint and client configuration remain valid.
+- **Scope:** 11 ecommerce platforms (including Shopify storefronts, Home Depot, Lowe's, and Etsy), cross-platform no-URL product matching (`/api/v3/commerce/match`), LinkedIn entity collection & search, existing Amazon tools, Google AI Search / Trends / Maps, WIPO design patents, US PACER litigation, and zero-credit live account quota & platform capability introspection (`/api/v3/account/usage`, `/api/v3/commerce/platforms`). Social media and asynchronous jobs/callbacks/polling are excluded.
+
+## Upgrade from 0.15.x
+
+All 19 existing tools are preserved with 100% backward compatibility (including all 6 open-source `pangolinfo-skills`). Five V3.2 capabilities are added — `account_quota_status` (0 Cr), `commerce_match_product`, `search_local_maps`, `wipo_search`, and `pacer_search` — plus `etsy` support across `collect_ecommerce_data` and `search_ecommerce`, and unified V3.2 error envelope parsing (`401`/`402`/`404`/`429`/`5xx`). Refresh your client's tool cache to pick up the 5 new tools.
 
 ## Upgrade from 0.14.x
 
@@ -260,11 +264,12 @@ If you're calling the endpoint directly (not through a standard MCP client):
 
 ---
 
-## Tools (19 total)
+## Tools (24 total)
 
 | Tool | Capability | Points |
 | --- | --- | --- |
-| `pangolinfo_capabilities` | Current catalog and workflows; no backend call | Free |
+| `pangolinfo_capabilities` | Current 24-tool catalog and workflows; no backend call | Free (0 Cr) |
+| `account_quota_status` | Live account credits, plan/sub-key QPS limits, and optional platform capability matrix (`GET /api/v3/account/usage`, `/api/v3/commerce/platforms`) | Free (0 Cr) |
 | `search_amazon` | Amazon keyword search. Optional `platform` selects `pc` (default) or `mobile` (Amazon US, fixed ZIP 10041). Also available in `scrape_url` with `parserName=amzKeyword`. | 1/page |
 | `get_amazon_product` | Amazon product details | 1/page |
 | `get_amazon_delivery_time` | Product details plus delivery estimates | 2 |
@@ -275,14 +280,18 @@ If you're calling the endpoint directly (not through a standard MCP client):
 | `list_category_products` | Category listings | 1/page |
 | `ai_search` | AI Overview / AI Mode | 2 |
 | `keyword_trends` | Keyword trends | 1.5 |
+| `search_local_maps` | Google Maps local business POI search (`POST /api/v3/serp/maps`) | 1.5 |
 | `scrape_url` | Generic Amazon pages; includes competing offers | Format/parser-specific; offers 1 |
 | `search_amazon_alexa` | Alexa Agent answers | 6/answered turn |
 | `get_amazon_alexa_questions` | Alexa Listing questions and answers | 0/5 discovery + 20/answered region, max 45 |
-| `collect_ecommerce_data` | Ten-platform Product and Reviews (including Shopify, Home Depot, Lowe's) | 0.8/product or unique review |
-| `search_ecommerce` | Ten-platform ecommerce keyword product search (including Shopify storefronts, Home Depot, Lowe's) | 1/call |
+| `collect_ecommerce_data` | 11-platform Product and Reviews (including Shopify, Home Depot, Lowe's, Etsy) | 0.8/product or unique review (HD/Lowe's 2.0) |
+| `search_ecommerce` | 11-platform ecommerce keyword product search (including Shopify storefronts, Home Depot, Lowe's, Etsy) | 1/call |
+| `commerce_match_product` | V3.2 no-URL cross-platform product matching with UPC alignment, 3-layer denoising, and 1P/3P attribution (`POST /api/v3/commerce/match`) | Itemized (~1.0/site) |
 | `collect_linkedin_data` | LinkedIn company, profile, post and job details | 0.8/call |
 | `search_linkedin` | LinkedIn jobs, people, company-employees and discover-posts | max(1, count) × 0.8/call |
 | `calculate_amazon_profit` | US/JP FBA and merchant-fulfilled fees, profit and margin | 5 |
+| `wipo_search` | WIPO global design patent search (`POST /api/v3/compliance/wipo`, optional US litigation chaining +12 Cr) | 2 / 14 |
+| `pacer_search` | Standalone US PACER federal patent and TRO litigation search (`POST /api/v3/compliance/pacer`) | 12 |
 
 Billing follows the corresponding REST API rules. Preserve `pointCost` when returned; an absent field does not mean zero cost. Revenue Calculator does not return `pointCost` and costs a fixed 5 points per successful call. Unavailable-ASIN and redirect outcomes have their own billing rules.
 
@@ -302,7 +311,7 @@ Profit calculation has a 180-second local wait budget; allow at least 210 second
 {"platform":"walmart","operation":"product-detail","country":"US","productId":"103158059"}
 ```
 
-Product combines details and aggregate ratings; Reviews returns buyer reviews. Use `search_ecommerce` (1 point/call) to discover matching `productId`/`productUrl` values across all 10 platforms before calling `collect_ecommerce_data`. See [ecommerce parameters](docs/review-collection.md), [LinkedIn parameters](docs/linkedin.md) and the [MCP tool reference](https://docs.pangolinfo.com/en-help-center/mcp/tools).
+Product combines details and aggregate ratings; Reviews returns buyer reviews. Use `search_ecommerce` (1 point/call) to discover matching `productId`/`productUrl` values across all 11 platforms before calling `collect_ecommerce_data`. See [ecommerce parameters](docs/review-collection.md), [LinkedIn parameters](docs/linkedin.md) and the [MCP tool reference](https://docs.pangolinfo.com/en-help-center/mcp/overview).
 
 For competing offers, call `scrape_url` with `parserName=amzFollowSeller` and either an ASIN in `content` or an Amazon product URL. Each returned item includes `soldBy`, `hasSoldByLink` (linked seller name vs. plain text), and optional `isFeatured` for the featured offer.
 
@@ -318,7 +327,7 @@ US `search_amazon_alexa` queries optionally accept `asin` or a product `url`; bo
 
 For product subtitles/highlights, read `get_amazon_product` JSON at `data.json[0].data.results[0].itemHighlights`. The parser normalizes the dedicated subtitle, the main-title suffix, or an already parsed `Item Highlight(s)` attribute into this string; it is empty when unavailable.
 
-> **Plus a free local call:** `pangolinfo_capabilities` returns the full tool catalog, canonical workflows, and usage tips with no backend round-trip (**0** credits). It is a self-introspection helper, one of the 19 registered tools, alongside 18 business tools.
+> **Plus two free introspection tools:** `pangolinfo_capabilities` returns the full 24-tool catalog, canonical workflows, and usage tips locally (**0** credits), and `account_quota_status` queries your live credit balance, plan/sub-key QPS limits, and platform support matrix (**0** credits).
 
 Default marketplace is **Amazon US** (`marketplaceId=ATVPDKIKX0DER`, `zip=90001`). Override per call via tool arguments.
 
@@ -390,9 +399,9 @@ After restarting your AI client, ask it:
 
 > List all available `pangolinfo` MCP tools.
 
-You should see 19 tools (18 business tools plus free introspection). Then try:
+You should see 24 tools (22 business tools plus 2 zero-credit introspection tools). Then try:
 
-> Use `pangolinfo_capabilities` with mode "summary".
+> Use `account_quota_status` or `pangolinfo_capabilities` with mode "summary".
 
 This is a free local call — if it returns the tool catalog, your install is wired correctly. Next, run something paid like:
 
@@ -424,7 +433,7 @@ src/
 ├── i18n.ts             zh/en translation lookup
 └── tools/
     ├── _types.ts             Tool / ToolContext type definitions
-    ├── index.ts              Tool registry (19 total, including capabilities)
+    ├── index.ts              Tool registry (24 total, including capabilities & quota)
     └── <verb_noun>.ts        One file per tool
 ```
 

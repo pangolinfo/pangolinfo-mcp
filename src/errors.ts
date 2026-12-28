@@ -140,6 +140,9 @@ export function codeFromBizCode(bizCode: number): PangolinfoErrorCode {
     case 9100: // AMZSCOPE_API_DISABLED — transient
     case 9101: // AMZSCOPE_SERVICE_UNAVAILABLE — transient
     case 9200: // SCRAPE_NO_CONTENT (incl. Akamai challenge) — backend refunds, retry ok
+    case 9210: // SCRAPE_EMPTY_HTML — non-CAPTCHA empty shell rejected before billing, 0 Cr, retry ok
+    case 9211: // SCRAPE_AKAMAI_CHALLENGE — Akamai challenge shell, 0 Cr, retry ok
+    case 9212: // SCRAPE_AMAZON_ROBOT_CHECK — Amazon captcha shell, 0 Cr, retry ok
       return "SERVER";
     case 9102: // AMZSCOPE_QUOTA_EXCEEDED — provider-side quota
       return "QUOTA";

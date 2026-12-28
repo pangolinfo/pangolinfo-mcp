@@ -85,7 +85,7 @@ const inputSchema = z.object({
     .describe(
       t({
         zh: "产品名称模糊匹配。CNID 搜中文，其他 source 搜英文。Examples: '椅子' (CNID) / 'wireless headphones' (USID) / 'iphone case' (USID)。CNID + prod 必须配合 id/idSearch/rd/status/lcs；JPID 无 PROD 字段。",
-        en: "Product name fuzzy match. CNID searches Chinese, other sources search English. Examples: '椅子' (CNID) / 'wireless headphones' (USID) / 'iphone case' (USID). CNID + prod MUST be paired with id/idSearch/rd/status/lcs; JPID has no PROD column.",
+        en: "Product name fuzzy match. CNID searches Chinese product names, other sources search English. Examples: 'wireless headphones' (USID) / 'iphone case' (USID). CNID + prod MUST be paired with id/idSearch/rd/status/lcs; JPID has no PROD column.",
       }),
     ),
   irn: z
@@ -209,23 +209,23 @@ Cost: ~2 points/call, ~5s; with enableLitigation=true add +12 points only when a
       `wipo_search: source=${input.source} hol=${input.hol ?? ""} prod=${input.prod ?? ""} irn=${input.irn ?? ""} from=${input.from} num=${input.num} enableLitigation=${input.enableLitigation}`,
     );
 
-    // Build request body — only include set fields plus required `source`.
+    // Build V3.2 request body aligned with SearchWipoRequest Fastjson fields.
     const body: Record<string, unknown> = {
-      source: input.source,
+      SOURCE: input.source,
       from: input.from,
-      num: input.num,
+      size: input.num,
     };
-    if (input.ds) body.ds = input.ds;
-    if (input.hol) body.hol = input.hol;
-    if (input.prod) body.prod = input.prod;
-    if (input.irn) body.irn = input.irn;
-    if (input.id) body.id = input.id;
-    if (input.idSearch) body.id_search = input.idSearch; // backend snake_case
-    if (input.rd) body.rd = input.rd;
-    if (input.status) body.status = input.status;
-    if (input.lcs) body.lcs = input.lcs;
-    if (input.enableLitigation) body.enable_litigation = true; // backend snake_case; only send when on
+    if (input.ds) body.DS = input.ds;
+    if (input.hol) body.HOL = input.hol;
+    if (input.prod) body.PROD = input.prod;
+    if (input.irn) body.IRN = input.irn;
+    if (input.id) body.ID = input.id;
+    if (input.idSearch) body.ID_search = input.idSearch;
+    if (input.rd) body.RD = input.rd;
+    if (input.status) body.STATUS = input.status;
+    if (input.lcs) body.LCS = input.lcs;
+    if (input.enableLitigation) body.enable_litigation = true;
 
-    return ctx.client.post("/api/v3/wipo", body);
+    return ctx.client.post("/api/v3/compliance/wipo", body, { deadlineMs: 90_000 });
   },
 };

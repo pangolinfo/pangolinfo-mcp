@@ -23,25 +23,30 @@ import { scrapeUrl } from "./scrape_url.js";
 import { searchAmazonAlexa } from "./search_amazon_alexa.js";
 import { getAmazonAlexaQuestions } from "./get_amazon_alexa_questions.js";
 import { pangolinfoCapabilities } from "./pangolinfo_capabilities.js";
+import { accountQuotaStatus } from "./account_quota_status.js";
 import { collectEcommerceData } from "./collect_ecommerce_data.js";
 import { searchEcommerce } from "./search_ecommerce.js";
+import { commerceMatchProduct } from "./commerce_match_product.js";
 import { collectLinkedinData } from "./collect_linkedin_data.js";
 import { searchLinkedin } from "./search_linkedin.js";
+import { searchLocalMaps } from "./search_local_maps.js";
+import { wipoSearch } from "./wipo_search.js";
+import { pacerSearch } from "./pacer_search.js";
 
 /**
- * 19 个工具：18 个同步业务工具 + 1 个本地自省工具。
- * pangolinfo_capabilities 放在第一位 — 这是 AI 第一次接入时建议先调的自省接口。
- * 注：scrape_url 通用逃生口于 0.6.0 新增。
- *     search_amazon_alexa (Rufus): 0.5.0 移除 → 0.6.1 加回 → 0.6.2 移除 → 0.6.3 恢复
- *     (上游 alexa API 已恢复支持;参数格式 parserName=amazonAlexa + param[])。
- *     本次统一 MCP 排除社媒、全部 V3 及异步能力；保留旧实现供追溯。
- *     0.15.0 移除 amzscope 类目/利基 5 个工具（search_categories、get_category_children、
- *     filter_categories、filter_niches、get_category_paths），上游合作终止。
+ * 24 个工具：22 个同步数据工具 + 2 个 0 积点自省工具（pangolinfo_capabilities 本地目录 + account_quota_status 实时余额/QPS）。
+ * - 完整保留 0.15.0 的全部 19 个工具名与契约，确保 6 个开源 pangolinfo-skills 与老客户零破坏升级；
+ * - 0.16.0（V9/V3.2 对齐）：电商扩展至 11 平台（新增 Etsy），新增 account_quota_status、
+ *   commerce_match_product（/api/v3/commerce/match）、search_local_maps（/api/v3/serp/maps）、
+ *   wipo_search（/api/v3/compliance/wipo）与 pacer_search（/api/v3/compliance/pacer）；
+ * - 仍排除公开社媒（内部路径）、异步任务及已下线的 amzscope 类目/利基 5 工具。
  */
 export const tools: Tool[] = [
   pangolinfoCapabilities,
+  accountQuotaStatus,
   collectEcommerceData,
   searchEcommerce,
+  commerceMatchProduct,
   collectLinkedinData,
   searchLinkedin,
   searchAmazon,
@@ -55,6 +60,9 @@ export const tools: Tool[] = [
   calculateAmazonProfit,
   aiSearch,
   keywordTrends,
+  searchLocalMaps,
+  wipoSearch,
+  pacerSearch,
   scrapeUrl,
   searchAmazonAlexa,
   getAmazonAlexaQuestions,
