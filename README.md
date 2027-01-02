@@ -313,7 +313,7 @@ Profit calculation has a 180-second local wait budget; allow at least 210 second
 
 Product combines details and aggregate ratings; Reviews returns buyer reviews. Use `search_ecommerce` (1 point/call) to discover matching `productId`/`productUrl` values across all 11 platforms before calling `collect_ecommerce_data`. See [ecommerce parameters](docs/review-collection.md), [LinkedIn parameters](docs/linkedin.md) and the [MCP tool reference](https://docs.pangolinfo.com/en-help-center/mcp/overview).
 
-For competing offers, call `scrape_url` with `parserName=amzFollowSeller` and either an ASIN in `content` or an Amazon product URL. Each returned item includes `soldBy`, `hasSoldByLink` (linked seller name vs. plain text), and optional `isFeatured` for the featured offer.
+For competing offers, call `scrape_url` with `parserName=amzFollowSeller` and either an ASIN in `content` or an Amazon product URL. Each returned item includes `asin` (child ASIN), `sellerId`, `offerId`, `options`, `price`, `shippingFee`, `points` (e.g. Amazon JP points), `delivery`, `fastestDelivery`, `shipsFrom`, `soldBy`, `hasSoldByLink` (linked seller name vs. plain text), and optional `isFeatured` for the featured offer; multiple offers from the same seller with different prices or delivery dates are kept separate.
 
 Review code `9206` confirms an ASIN redirect (for example `B0GGC6B8ZD` → `B000XH82O6`). MCP reports `ASIN_REDIRECTED`, `retriable=no`, preserving the destination message and `pointCost`. The original review request is billed normally. Empty review pages may trigger an additional product-page verification, which adds latency but has no separate charge. Do not automatically retry or fetch the destination ASIN.
 
