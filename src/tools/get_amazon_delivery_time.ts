@@ -77,15 +77,15 @@ const SITE_TO_DOMAIN: Record<string, string> = {
 export const getAmazonDeliveryTime: Tool<typeof inputSchema> = {
   name: "get_amazon_delivery_time",
   description: t({
-    zh: `[Amazon Delivery Time] 按 ASIN 返回完整商品详情，并追加地址相关的配送时效字段。
-Use when: 用户明确要查预计送达时间、免运费/付费配送时间、最快配送、备货周期，或页面是否展示高退货提示。
-Don't use: 只查常规商品详情时用 get_amazon_product，成本更低（1 积点）。
-Returns: data.json[0].data.results[0] 继承 get_amazon_product 的全部字段，并追加 frequentlyReturnedItem、leadTime，以及 delivery{deliveryTime,fastestDelivery,deliveryTimeFree,deliveryTimePay,deliveryFastest}。空缺字段返回空字符串。
+    zh: `[Amazon Delivery Time] 按 ASIN 返回本品完整商品详情、地址相关配送时效及全量跟卖报价列表（offers）。
+Use when: 用户需要查本品的预计送达时间、免运费/付费配送、最快配送、备货周期、高退货提示，以及同一 ASIN 下所有跟卖报价及其送达时间。
+Don't use: 只查本品详情与基础配送时效时用 get_amazon_product（1 积点）；只查跟卖报价列表时用 scrape_url(parserName=amzFollowSeller, 1 积点)。
+Returns: data.json[0].data.results[0] 继承 get_amazon_product 的全部本品字段（含子 asin、sellerId、offerId、points、shippingFee、delivery.fastestDelivery），并追加 frequentlyReturnedItem、leadTime、delivery{deliveryTime,fastestDelivery,deliveryTimeFree,deliveryTimePay,deliveryFastest}，以及 offers[{asin,sellerId,offerId,options,price,shippingFee,points,delivery,fastestDelivery,shipsFrom,soldBy,hasSoldByLink,isFeatured?}]（保留含置顶报价在内的全部跟卖条目；无其他跟卖时为空数组 []）。空缺字符串字段返回空字符串。
 Cost: 2 积点/次，约 5 秒。配送结果与 zipcode 对应地址相关。`,
-    en: `[Amazon Delivery Time] Return the full listing detail for one ASIN plus address-dependent delivery estimates.
-Use when: the user explicitly needs estimated arrival, free vs paid delivery timing, the fastest option, handling lead time, or the listing's high-return warning.
-Don't use: for ordinary product detail only; use get_amazon_product at the lower 1-point cost.
-Returns: data.json[0].data.results[0] inherits every get_amazon_product field and adds frequentlyReturnedItem, leadTime, and delivery{deliveryTime,fastestDelivery,deliveryTimeFree,deliveryTimePay,deliveryFastest}. Unavailable extra fields are empty strings.
+    en: `[Amazon Delivery Time] Return the full listing detail, address-dependent delivery estimates, and all competing seller offers (offers[]) for one ASIN.
+Use when: the user needs estimated arrival, free vs paid delivery timing, fastest delivery, handling lead time, high-return warning, plus all competing offers and their delivery timing for the same ASIN.
+Don't use: for single-product detail and base delivery timing only, use get_amazon_product (1 point); for competing offers only, use scrape_url(parserName=amzFollowSeller, 1 point).
+Returns: data.json[0].data.results[0] inherits every get_amazon_product field (including child asin, sellerId, offerId, points, shippingFee, delivery.fastestDelivery) and adds frequentlyReturnedItem, leadTime, delivery{deliveryTime,fastestDelivery,deliveryTimeFree,deliveryTimePay,deliveryFastest}, and offers[{asin,sellerId,offerId,options,price,shippingFee,points,delivery,fastestDelivery,shipsFrom,soldBy,hasSoldByLink,isFeatured?}] (retains all AOD offers including isFeatured; empty array [] when no other sellers). Unavailable string fields are empty strings.
 Cost: 2 points/call, ~5s. Delivery results depend on the zipcode address.`,
   }),
   inputSchema,
